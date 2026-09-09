@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { createNebiusClient, nebiusModel } from "~/lib/llm/openai-client";
+import { createClient, modelFor, preferredCompatibleProvider } from "~/lib/llm/openai-client";
 import { anthropicModel } from "~/lib/llm/anthropic-client";
 
 // LLM-as-judge for answer-quality evals. Grades a tutor answer against the golden
@@ -24,19 +24,25 @@ function buildUser(question: string, answer: string, expected: string[]): string
 }
 
 async function complete(system: string, user: string): Promise<string> {
-  const nebiusKey = process.env.NEBIUS_API_KEY;
-  if (nebiusKey) {
-    const client = createNebiusClient(nebiusKey);
-    const model = nebiusModel();
-    const res = await client.chat.completions.create({
-      model,
-      max_tokens: 512,
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-    });
-    return res.choices[0]?.message?.content ?? "";
+  // Same fallback shape as the tutor's provider chain: a key whose account
+  // can't use the model fails here, and Anthropic takes over.
+  const compatible = preferredCompatibleProvider();
+  if (compatible) {
+    try {
+      const client = createClient(compatible.provider, compatible.apiKey);
+      const res = await client.chat.completions.create({
+        model: modelFor(compatible.provider),
+        max_tokens: 512,
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: user },
+        ],
+      });
+      return res.choices[0]?.message?.content ?? "";
+    } catch (err) {
+      if (!process.env.ANTHROPIC_API_KEY) throw err;
+      console.warn("[judge] compatible provider failed, falling back to Anthropic:", err);
+    }
   }
   const anthropicKey = process.env.ANTHROPIC_API_KEY;
   if (anthropicKey) {

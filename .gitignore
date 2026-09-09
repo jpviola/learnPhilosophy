@@ -3,6 +3,11 @@ node_modules
 .vinxi
 socratic_learning_hub/
 
+# Provider keys. .env.example is the tracked template.
+.env
+.env.*
+!.env.example
+
 # Local Claude config is private; version the shareable knowledge-base tooling.
 .claude/*
 !.claude/agents/

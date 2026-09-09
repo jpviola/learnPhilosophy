@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { LOCALE_ENDONYM_FOR_PROMPT, type Locale } from "~/i18n/locale";
-import { createNebiusClient, nebiusModel } from "~/lib/llm/openai-client";
+import { createClient, modelFor, preferredCompatibleProvider } from "~/lib/llm/openai-client";
 import { anthropicModel } from "~/lib/llm/anthropic-client";
 
 // On-demand translation of topic markdown into the learner's locale (hybrid i18n:
@@ -38,19 +38,25 @@ function buildPrompt(locale: Locale): string {
 async function callLLM(body: string, locale: Locale): Promise<string> {
   const system = buildPrompt(locale);
 
-  const nebiusKey = process.env.NEBIUS_API_KEY;
-  if (nebiusKey) {
-    const client = createNebiusClient(nebiusKey);
-    const model = nebiusModel();
-    const res = await client.chat.completions.create({
-      model,
-      max_tokens: 8192,
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: body },
-      ],
-    });
-    return res.choices[0]?.message?.content?.trim() || body;
+  // Falls through to Anthropic when the compatible provider can't serve the
+  // request (blocked model, bad key), instead of failing the translation.
+  const compatible = preferredCompatibleProvider();
+  if (compatible) {
+    try {
+      const client = createClient(compatible.provider, compatible.apiKey);
+      const res = await client.chat.completions.create({
+        model: modelFor(compatible.provider),
+        max_tokens: 8192,
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: body },
+        ],
+      });
+      return res.choices[0]?.message?.content?.trim() || body;
+    } catch (err) {
+      if (!process.env.ANTHROPIC_API_KEY) throw err;
+      console.warn("[translate] compatible provider failed, falling back to Anthropic:", err);
+    }
   }
 
   const anthropicKey = process.env.ANTHROPIC_API_KEY;

@@ -11,9 +11,9 @@ ontology.
 - **Framework:** SolidJS + SolidStart (Vinxi), SSR enabled.
 - **Styling:** Tailwind CSS.
 - **Graph:** Canvas force simulation (`src/lib/graph/sim.ts`).
-- **LLM backends:** Nebius Token Factory (OpenAI-compatible, default), Anthropic
-  Claude, or an OpenSpace MCP endpoint. Selected by which env vars are set, with
-  runtime fallback in that order.
+- **LLM backends:** Groq (OpenAI-compatible, default), Anthropic Claude as the
+  fallback, plus Nebius and an OpenSpace MCP endpoint. Selected by which env vars
+  are set, with runtime fallback in that order.
 
 ## Getting started
 
@@ -36,7 +36,9 @@ Set **at least one** provider (see `.env.example`):
 
 | Variable | Purpose |
 |---|---|
-| `NEBIUS_API_KEY` | Nebius Token Factory key (primary, cheapest). |
+| `GROQ_API_KEY` | Groq key (primary). Groq enables models per organization — a 403 "blocked at the organization level" means the model must be enabled in the Groq console. |
+| `GROQ_MODEL` | Override model. Default: `openai/gpt-oss-120b`. |
+| `NEBIUS_API_KEY` | Nebius Token Factory key. |
 | `NEBIUS_MODEL` | Override model. Default: `MiniMaxAI/MiniMax-M2.5-fast` (non-reasoning). |
 | `NEBIUS_EMBED_MODEL` | Optional. Enables semantic (embedding) retrieval; lexical if unset. |
 | `NEBIUS_BASE_URL` | Optional. Any OpenAI-compatible endpoint (self-hosted model, test stub). |
@@ -44,7 +46,9 @@ Set **at least one** provider (see `.env.example`):
 | `ANTHROPIC_MODEL` | Override model. Default: `claude-sonnet-5`. |
 | `OPENSPACE_URL` | OpenSpace MCP endpoint (skill caching). |
 
-Priority: `NEBIUS_API_KEY` → `ANTHROPIC_API_KEY` → `OPENSPACE_URL`.
+Priority: `GROQ_API_KEY` → `ANTHROPIC_API_KEY` → `NEBIUS_API_KEY` → `OPENSPACE_URL`.
+If a provider fails before streaming starts, the next one takes over — that covers
+the tutor, the tool-using turn, the LLM judge and topic translation.
 
 ## Architecture (agent pipeline)
 
@@ -55,7 +59,7 @@ under `src/lib`, mirroring a production AI stack:
 src/routes/api/ask.ts      HTTP handler: rate limit → validate → resolve → pipeline → stream
 src/lib/agent/context.ts   Resolves the grounding context (body, ontology, resources) from a slug
 src/lib/agent/pipeline.ts  Orchestrates provider selection + output filtering
-src/lib/llm/               Provider adapters (nebius, anthropic, openspace) + fallback
+src/lib/llm/               Provider adapters (openai-compatible, anthropic, openspace) + fallback
 src/lib/prompts/           System-prompt templates (locale-aware)
 src/lib/security/          input-guard (limits, rate limit), output-filter (<think>)
 src/lib/agent/             conversation (history), types

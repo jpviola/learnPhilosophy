@@ -4,7 +4,7 @@ import { buildSystemPrompt } from "~/lib/prompts/templates";
 import { trimHistory } from "./conversation";
 import { TOOLS, executeTool, dedupeActions, type TutorAction } from "./tools/registry";
 import type { AskRequest } from "./types";
-import { createNebiusClient, nebiusModel } from "~/lib/llm/openai-client";
+import { createClient, modelFor, preferredCompatibleProvider } from "~/lib/llm/openai-client";
 import { anthropicModel } from "~/lib/llm/anthropic-client";
 
 // Tool-using ("agentic") tutor turn: the model may call topic-graph tools
@@ -34,16 +34,34 @@ function singleChunkStream(text: string): ReadableStream<Uint8Array> {
 
 /** Runs a tool-enabled turn against whichever provider supports it. */
 export async function runAgenticTurn(req: AskRequest): Promise<AgenticResult> {
-  if (process.env.NEBIUS_API_KEY) return runOpenAIAgentic(req, process.env.NEBIUS_API_KEY);
-  if (process.env.ANTHROPIC_API_KEY) return runAnthropicAgentic(req, process.env.ANTHROPIC_API_KEY);
+  const anthropicKey = process.env.ANTHROPIC_API_KEY;
+  const compatible = preferredCompatibleProvider();
+
+  if (compatible) {
+    try {
+      return await runOpenAIAgentic(req, compatible);
+    } catch (err) {
+      // Without this the turn would drop all the way back to a plain answer and
+      // lose tool use, even though Anthropic could have run the same loop.
+      if (!anthropicKey) throw err;
+      console.warn("[agentic] compatible provider failed, falling back to Anthropic:", err);
+    }
+  }
+
+  if (anthropicKey) return runAnthropicAgentic(req, anthropicKey);
   throw new Error("No tool-capable provider configured");
 }
 
 // ── OpenAI-compatible (Nebius) ───────────────────────────────
 
-async function runOpenAIAgentic(req: AskRequest, apiKey: string): Promise<AgenticResult> {
-  const client = createNebiusClient(apiKey);
-  const model = nebiusModel();
+async function runOpenAIAgentic(
+  req: AskRequest,
+  compatible: NonNullable<ReturnType<typeof preferredCompatibleProvider>>
+): Promise<AgenticResult> {
+  const { provider, apiKey } = compatible;
+  const name = provider.keyVar === "GROQ_API_KEY" ? "groq" : "nebius";
+  const client = createClient(provider, apiKey);
+  const model = modelFor(provider);
 
   const tools: OpenAI.Chat.Completions.ChatCompletionTool[] = TOOLS.map((t) => ({
     type: "function",
@@ -70,7 +88,7 @@ async function runOpenAIAgentic(req: AskRequest, apiKey: string): Promise<Agenti
     if (!msg) break;
 
     if (!msg.tool_calls || msg.tool_calls.length === 0) {
-      return { provider: "nebius", actions: dedupeActions(actions), stream: singleChunkStream(msg.content ?? "") };
+      return { provider: name, actions: dedupeActions(actions), stream: singleChunkStream(msg.content ?? "") };
     }
 
     messages.push(msg as OpenAI.Chat.Completions.ChatCompletionMessageParam);
@@ -121,7 +139,7 @@ async function runOpenAIAgentic(req: AskRequest, apiKey: string): Promise<Agenti
       stream.controller.abort();
     },
   });
-  return { provider: "nebius", actions: dedupeActions(actions), stream: bytes };
+  return { provider: name, actions: dedupeActions(actions), stream: bytes };
 }
 
 // ── Anthropic ────────────────────────────────────────────────

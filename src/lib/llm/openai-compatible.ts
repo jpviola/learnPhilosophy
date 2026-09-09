@@ -2,23 +2,21 @@ import type OpenAI from "openai";
 import { buildSystemPrompt } from "~/lib/prompts/templates";
 import { trimHistory } from "~/lib/agent/conversation";
 import type { AskRequest } from "~/lib/agent/types";
-import { createNebiusClient, nebiusModel } from "./openai-client";
+import { createClient, modelFor } from "./openai-client";
+import type { GROQ } from "./openai-client";
 
-// Nebius Token Factory (OpenAI-compatible). Open-source models (DeepSeek, Llama,
-// Qwen, MiniMax…) — significantly cheaper than frontier models for educational
-// workloads. Swap NEBIUS_MODEL to try different ones.
-//
-// Default is a non-reasoning model so the answer streams directly. Reasoning
-// models (e.g. DeepSeek-R1) emit <think> blocks; those are stripped downstream
-// by the output filter as a safety net.
-const DEFAULT_MODEL = "MiniMaxAI/MiniMax-M2.5-fast";
+// One streaming adapter for every OpenAI-compatible provider (Groq, Nebius, a
+// self-hosted model). Reasoning models emit <think> blocks; those are stripped
+// downstream by the output filter as a safety net.
 
-export async function callNebius(
+type Provider = typeof GROQ;
+
+export async function callOpenAICompatible(
+  provider: Provider,
   apiKey: string,
   req: AskRequest
 ): Promise<ReadableStream<Uint8Array>> {
-  const client = createNebiusClient(apiKey);
-  const model = nebiusModel();
+  const client = createClient(provider, apiKey);
   const encoder = new TextEncoder();
   const history = trimHistory(req.history);
 
@@ -29,7 +27,7 @@ export async function callNebius(
   ];
 
   const stream = await client.chat.completions.create({
-    model,
+    model: modelFor(provider),
     max_tokens: 1024,
     stream: true,
     messages,

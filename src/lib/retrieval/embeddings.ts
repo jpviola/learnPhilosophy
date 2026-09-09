@@ -1,5 +1,5 @@
 import type OpenAI from "openai";
-import { createNebiusClient } from "~/lib/llm/openai-client";
+import { NEBIUS, createClient } from "~/lib/llm/openai-client";
 
 // Optional semantic retrieval. When NEBIUS_API_KEY + NEBIUS_EMBED_MODEL are set,
 // chunks and queries are embedded and ranked by cosine similarity — the same
@@ -16,7 +16,7 @@ export function embeddingsEnabled(): boolean {
 
 function getClient(): OpenAI {
   if (!client) {
-    client = createNebiusClient(process.env.NEBIUS_API_KEY!);
+    client = createClient(NEBIUS, process.env.NEBIUS_API_KEY!);
   }
   return client;
 }

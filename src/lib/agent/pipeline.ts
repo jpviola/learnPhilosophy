@@ -16,7 +16,9 @@ export interface PipelineResult {
 }
 
 function toolCapableProviderAvailable(): boolean {
-  return Boolean(process.env.NEBIUS_API_KEY || process.env.ANTHROPIC_API_KEY);
+  return Boolean(
+    process.env.GROQ_API_KEY || process.env.NEBIUS_API_KEY || process.env.ANTHROPIC_API_KEY
+  );
 }
 
 // Above this size, send only the passages most relevant to the question instead

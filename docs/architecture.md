@@ -19,7 +19,7 @@ routes/api/ask.ts          thin handler
 lib/agent/pipeline.ts       orchestration
   ├─ lib/retrieval           pick top-k passages from the topic body (if large)
   ├─ lib/prompts/templates   system prompt: topic + ontology + level + mode + language
-  ├─ lib/llm/provider        Nebius → Anthropic → OpenSpace, runtime fallback
+  ├─ lib/llm/provider        Groq → Anthropic → Nebius → OpenSpace, runtime fallback
   └─ security/output-filter  strip <think> reasoning across stream chunks
   ▼
   streamed text/plain  ──► counted for cost ──► trace.end()
@@ -30,8 +30,10 @@ looks the topic up in the library and builds the body, ontology map, and resourc
 titles server-side. **With no slug** — the global chat bar — it instead searches
 the whole library (`lib/retrieval/corpus.ts`) for the passages most relevant to
 the question, so an untethered chat is still grounded in the knowledge base
-rather than in whatever the model remembers. Without that rule the endpoint is a general-purpose LLM proxy
-and anything a caller writes becomes the tutor's "primary source". It copies
+rather than in whatever the model remembers.
+
+Without that rule the endpoint is a general-purpose LLM proxy and anything a
+caller writes becomes the tutor's "primary source". `resolveAskRequest` copies
 payload fields explicitly rather than spreading the parsed JSON, so an invented
 `topicBody` can't ride along into the prompt. The one piece of client-supplied
 free text left is `learnerContext` — the learner's own summary of what they've
@@ -70,8 +72,9 @@ library rather than name it), `get_related_topics`, and `build_learning_path`
 across up to a few rounds, then streams its final answer. Tool calls also produce
 `actions` (topics + a learning path) returned to the client in the
 `X-Tutor-Actions` header, which the chat bar renders as clickable links and a path.
-Works on the Nebius (OpenAI-compatible) and Anthropic providers; falls back to a
-plain answer if the agentic loop fails.
+Works on any OpenAI-compatible provider (Groq, Nebius) and on Anthropic: if the
+first can't serve the turn, the loop is retried on Anthropic rather than dropping
+to a plain answer, and only a failure on both falls back to one.
 
 ## Query understanding
 
@@ -95,11 +98,14 @@ can attribute claims and name topics the learner can open.
 
 Known limitation: being lexical, a question phrased with words the corpus uses
 differently retrieves poorly (asking about Plato's "Ideas" ranks passages that
-merely use the word "ideas"). That is the case embeddings would fix. When `NEBIUS_EMBED_MODEL` is set,
+merely use the word "ideas"). That is the case embeddings would fix.
+
+Within a topic, embeddings are already wired: when `NEBIUS_EMBED_MODEL` is set,
 `retrieveContextAsync` ranks by embedding cosine similarity instead
 (`lib/retrieval/embeddings.ts`, cached per chunk), falling back to lexical on any
-error. The pipeline only retrieves when the body exceeds `RETRIEVAL_THRESHOLD`
-(1500 chars). Same `retrieve` contract either way.
+error. Cross-topic search is still lexical only. The pipeline retrieves when the
+body exceeds `RETRIEVAL_THRESHOLD` (1500 chars) and skips it when the context is
+already a passage selection. Same `retrieve` contract either way.
 
 ## Evaluation
 
