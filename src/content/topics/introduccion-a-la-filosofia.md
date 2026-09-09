@@ -4,8 +4,6 @@ name: Introducción a la Filosofía
 tagline: Los fundamentos y estructuras del pensar filosófico
 category: Core Philosophy
 color: "#2DD4BF"
-resourceCount: 24
-learnerCount: 15600
 tags:
   - introducción
   - fundamentos

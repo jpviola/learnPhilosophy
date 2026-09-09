@@ -30,8 +30,10 @@ const RETRIEVAL_THRESHOLD = 1500;
  * transport live in the route.
  */
 export async function runAskPipeline(req: AskRequest): Promise<PipelineResult> {
-  let retrieved = false;
-  if (req.topicBody && req.topicBody.length > RETRIEVAL_THRESHOLD) {
+  // `bodyIsPassages` means the context is already a selection (cross-topic
+  // grounding), so re-running retrieval over it would only discard passages.
+  let retrieved = Boolean(req.bodyIsPassages);
+  if (!req.bodyIsPassages && req.topicBody && req.topicBody.length > RETRIEVAL_THRESHOLD) {
     // Rewrite the query (anaphora) for retrieval recall, then select passages
     // (semantic if embeddings are configured, lexical otherwise).
     const retrievalQuery = rewriteForRetrieval(req.question, req.history);

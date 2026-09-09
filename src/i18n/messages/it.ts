@@ -8,15 +8,27 @@ const it: Messages = {
     intermediate: "intermedio",
     advanced: "avanzato",
   },
+  a11y: {
+    skipToContent: "Vai al contenuto",
+    feedbackUp: "Risposta utile",
+    feedbackDown: "Risposta poco utile",
+  },
+  resourceType: {
+    book: "Libro",
+    article: "Articolo",
+    video: "Video",
+    course: "Corso",
+    paper: "Paper",
+  },
   header: {
     explore: "← Esplora",
-    signIn: "Accedi",
     homeAria: "Home di LearnPhilosophy",
     languageAria: "Cambia lingua",
   },
   home: {
     title: "Voglio imparare",
     docTitle: "LearnPhilosophy — Voglio imparare",
+    seoDescription: "Esplora la filosofia come una mappa di idee connesse: 57 argomenti, dagli stoici alla logica medievale, con un tutor IA che risponde a partire dal materiale.",
     searchPlaceholder: "scrivi un argomento…",
     searchAria: "Cerca argomenti di filosofia",
     clickToExplore: "clicca per esplorare",

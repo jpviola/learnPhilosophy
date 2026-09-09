@@ -40,7 +40,11 @@ export function tokenize(text: string): string[] {
 
 /** Splits markdown into passages, grouping paragraphs up to ~CHUNK_TARGET chars. */
 export function chunkMarkdown(body: string): Chunk[] {
+  // Normalize line endings first: the topic files are CRLF, and a blank line
+  // there is "\r\n\r\n", which /\n{2,}/ does not match. Without this every
+  // document collapses into a single passage and retrieval silently no-ops.
   const blocks = body
+    .replace(/\r\n?/g, "\n")
     .split(/\n{2,}/)
     .map((b) => b.trim())
     .filter(Boolean);
@@ -65,60 +69,75 @@ function termFreq(tokens: string[]): Map<string, number> {
   return tf;
 }
 
+/** A passage prepared for ranking: its text plus the tokens derived from it. */
+export interface ScorableDoc {
+  text: string;
+  tokens: string[];
+}
+
+/**
+ * TF-IDF cosine of `query` against each document, plus a small boost when a
+ * document literally contains the query phrase. IDF is computed over whatever
+ * set is passed in — a single topic's passages when ranking inside a document,
+ * or every passage in the corpus when searching across topics.
+ */
+export function scoreDocuments(docs: ScorableDoc[], query: string): number[] {
+  const queryTokens = tokenize(query);
+  if (queryTokens.length === 0) return docs.map(() => 0);
+
+  const df = new Map<string, number>();
+  for (const doc of docs) {
+    for (const term of new Set(doc.tokens)) df.set(term, (df.get(term) ?? 0) + 1);
+  }
+  const N = docs.length;
+  const idf = (term: string) => Math.log(1 + N / (1 + (df.get(term) ?? 0)));
+
+  const queryTf = termFreq(queryTokens);
+  const normalizedQuery = normalize(query);
+
+  return docs.map((doc) => {
+    const tf = termFreq(doc.tokens);
+    let dot = 0;
+    let docNorm = 0;
+    let queryNorm = 0;
+
+    for (const [term, qf] of queryTf) {
+      const w = idf(term);
+      const qWeight = qf * w;
+      const dWeight = (tf.get(term) ?? 0) * w;
+      dot += qWeight * dWeight;
+      queryNorm += qWeight * qWeight;
+    }
+    for (const [term, cf] of tf) {
+      const dWeight = cf * idf(term);
+      docNorm += dWeight * dWeight;
+    }
+
+    let score = queryNorm && docNorm ? dot / (Math.sqrt(queryNorm) * Math.sqrt(docNorm)) : 0;
+    if (normalizedQuery.length > 8 && normalize(doc.text).includes(normalizedQuery)) {
+      score += 0.25;
+    }
+    return score;
+  });
+}
+
 /** Returns the top-k passages of `body` most relevant to `query`. */
 export function retrieve(body: string, query: string, k = 4): ScoredChunk[] {
   const chunks = chunkMarkdown(body);
   if (chunks.length <= k) {
     return chunks.map((c) => ({ ...c, score: 1 }));
   }
-
-  const chunkTokens = chunks.map((c) => tokenize(c.text));
-  const queryTokens = tokenize(query);
-  if (queryTokens.length === 0) {
+  if (tokenize(query).length === 0) {
     return chunks.slice(0, k).map((c) => ({ ...c, score: 0 }));
   }
 
-  // IDF across the document's own passages.
-  const df = new Map<string, number>();
-  for (const tokens of chunkTokens) {
-    for (const term of new Set(tokens)) df.set(term, (df.get(term) ?? 0) + 1);
-  }
-  const N = chunks.length;
-  const idf = (term: string) => Math.log(1 + N / (1 + (df.get(term) ?? 0)));
+  const scores = scoreDocuments(
+    chunks.map((c) => ({ text: c.text, tokens: tokenize(c.text) })),
+    query
+  );
 
-  const queryTf = termFreq(queryTokens);
-  const normalizedQuery = normalize(query);
-
-  const scored = chunks.map((chunk, i) => {
-    const tf = termFreq(chunkTokens[i]);
-    let dot = 0;
-    let chunkNorm = 0;
-    let queryNorm = 0;
-
-    for (const [term, qf] of queryTf) {
-      const w = idf(term);
-      const qWeight = qf * w;
-      const cWeight = (tf.get(term) ?? 0) * w;
-      dot += qWeight * cWeight;
-      queryNorm += qWeight * qWeight;
-    }
-    for (const [term, cf] of tf) {
-      const cWeight = cf * idf(term);
-      chunkNorm += cWeight * cWeight;
-    }
-
-    let score =
-      queryNorm && chunkNorm ? dot / (Math.sqrt(queryNorm) * Math.sqrt(chunkNorm)) : 0;
-
-    // Small boost when the chunk literally contains a multi-word query phrase.
-    if (normalizedQuery.length > 8 && normalize(chunk.text).includes(normalizedQuery)) {
-      score += 0.25;
-    }
-
-    return { ...chunk, score };
-  });
-
-  return scored
+  return chunks
+    .map((chunk, i) => ({ ...chunk, score: scores[i] }))
     .sort((a, b) => b.score - a.score)
     .slice(0, k)
     .sort((a, b) => a.index - b.index); // keep original reading order

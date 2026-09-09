@@ -1,5 +1,6 @@
 import type { APIEvent } from "@solidjs/start/server";
-import { getContentBySlug } from "~/lib/content";
+import { getMetaBySlug } from "~/lib/content";
+import { getTopicBody } from "~/lib/content-body";
 import { translateBody } from "~/lib/translate";
 import { rateLimit, clientKey } from "~/lib/security/input-guard";
 import { resolveLocale, SUPPORTED_LOCALES } from "~/i18n/locale";
@@ -22,8 +23,9 @@ export async function POST(event: APIEvent) {
     return json({ error: "Invalid JSON body" }, 400);
   }
 
-  const content = payload.slug ? getContentBySlug(payload.slug) : undefined;
-  if (!content) return json({ error: "Unknown topic" }, 404);
+  const meta = payload.slug ? getMetaBySlug(payload.slug) : undefined;
+  const body = meta ? getTopicBody(meta.id) : undefined;
+  if (!meta || !body) return json({ error: "Unknown topic" }, 404);
 
   const locale = resolveLocale(payload.locale);
   if (!(SUPPORTED_LOCALES as readonly string[]).includes(locale)) {
@@ -31,10 +33,10 @@ export async function POST(event: APIEvent) {
   }
 
   // Already in the requested language — nothing to translate.
-  if (content.meta.lang === locale) {
-    return json({ body: content.body, translated: false, sameLanguage: true });
+  if (meta.lang === locale) {
+    return json({ body, translated: false, sameLanguage: true });
   }
 
-  const result = await translateBody(locale, content.body);
+  const result = await translateBody(locale, body);
   return json(result);
 }

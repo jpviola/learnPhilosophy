@@ -5,6 +5,7 @@ import { searchTopics, ALL_TOPICS } from "~/lib/topics";
 import { buildPalace } from "~/lib/palace";
 import { LandingGraph, NodeTooltip, RippleOverlay, type HoverInfo } from "~/components/LandingGraph";
 import { useI18n } from "~/i18n";
+import { Seo } from "~/components/Seo";
 
 // ── Search ───────────────────────────────────────────────────
 
@@ -129,9 +130,6 @@ export default function HomePage() {
 
   const palace = createMemo(() => buildPalace());
 
-  createEffect(() => {
-    document.title = t("home.docTitle");
-  });
 
   function handleNavigate(slug: string, cx: number, cy: number) {
     setHoverInfo(null);
@@ -141,6 +139,7 @@ export default function HomePage() {
 
   return (
     <div class="relative w-full h-screen bg-neutral-950 overflow-hidden">
+      <Seo title={t("home.docTitle")} description={t("home.seoDescription")} path="/" />
 
       <LandingGraph onHover={setHoverInfo} onNavigate={handleNavigate} />
 

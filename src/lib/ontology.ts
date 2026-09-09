@@ -221,7 +221,6 @@ export function buildOntologyGraph(topic: Topic): OntologyGraph {
       category: topic.category,
       tags: topic.tags,
       resourceCount: topic.resourceCount,
-      learnerCount: topic.learnerCount,
       isPrimary: Boolean(topic.isPrimary),
     },
     source: {

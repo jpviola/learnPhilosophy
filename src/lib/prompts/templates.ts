@@ -33,7 +33,7 @@ export function buildSystemPrompt(req: AskRequest): string {
     : "";
 
   const toolGuidance = req.tools
-    ? `\nTOOLS: You can call search_topics, get_related_topics, and build_learning_path to navigate the topic library. When the learner asks what a topic is, what to study, where to start, or what's related, call the relevant tool first and ground your answer in the real topics it returns — name those topics so they can open them.`
+    ? `\nTOOLS: You can call search_topics, get_topic_content, get_related_topics, and build_learning_path to work with the topic library. Find the relevant topic, then call get_topic_content to read its actual material and ground your answer in it — do not answer substantive questions from memory when the library covers them. Name the topics you used so the learner can open them.`
     : "";
 
   const resources =

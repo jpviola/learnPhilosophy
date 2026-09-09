@@ -8,15 +8,27 @@ const fr: Messages = {
     intermediate: "intermédiaire",
     advanced: "avancé",
   },
+  a11y: {
+    skipToContent: "Aller au contenu",
+    feedbackUp: "Réponse utile",
+    feedbackDown: "Réponse peu utile",
+  },
+  resourceType: {
+    book: "Livre",
+    article: "Article",
+    video: "Vidéo",
+    course: "Cours",
+    paper: "Article scientifique",
+  },
   header: {
     explore: "← Explorer",
-    signIn: "Se connecter",
     homeAria: "Accueil de LearnPhilosophy",
     languageAria: "Changer de langue",
   },
   home: {
     title: "Je veux apprendre",
     docTitle: "LearnPhilosophy — Je veux apprendre",
+    seoDescription: "Explorez la philosophie comme une carte d'idées reliées : 57 sujets, des stoïciens à la logique médiévale, avec un tuteur IA qui répond à partir du matériel.",
     searchPlaceholder: "tapez un sujet…",
     searchAria: "Rechercher des sujets de philosophie",
     clickToExplore: "cliquez pour explorer",

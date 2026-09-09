@@ -1,0 +1,1060 @@
+{
+  "topics": [
+    {
+      "id": "agustin-de-hipona",
+      "name": "Agustín de Hipona",
+      "tagline": "La síntesis del platonismo y el cristianismo temprano",
+      "category": "Medieval Philosophy",
+      "color": "#F59E0B",
+      "tags": [
+        "patrística",
+        "monoteísmo"
+      ],
+      "relatedTopics": [
+        "platon",
+        "el-dios-de-la-edad-media",
+        "neoplatonismo",
+        "la-concepcion-de-dios-en-el-occidente-medieval"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "alberto-magno",
+      "name": "San Alberto Magno",
+      "tagline": "El Doctor Universalis que introdujo a Aristóteles en Europa",
+      "category": "Medieval Philosophy",
+      "color": "#F59E0B",
+      "tags": [
+        "escolástica",
+        "ciencia medieval"
+      ],
+      "relatedTopics": [
+        "santo-tomas-de-aquino",
+        "aristoteles",
+        "existencia-de-dios"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "antropomorfizacion",
+      "name": "Antropomorfización",
+      "tagline": "La atribución de rasgos humanos a lo divino",
+      "category": "Medieval Philosophy",
+      "color": "#F59E0B",
+      "tags": [
+        "iconografía",
+        "metafísica"
+      ],
+      "relatedTopics": [
+        "el-dios-de-la-edad-media",
+        "iconografia"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "argumentacion",
+      "name": "Argumentación",
+      "tagline": "El arte de presentar razones para persuadir y demostrar",
+      "category": "Logic",
+      "color": "#8B5CF6",
+      "tags": [
+        "retórica",
+        "comunicación"
+      ],
+      "relatedTopics": [
+        "logica",
+        "pragma-dialectica",
+        "austin"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "argumentacion-comunicacion-y-falacias-una-perspectiva-pragma-dialectica",
+      "name": "Argumentación, comunicación y falacias Una perspectiva pragma-dialéctica",
+      "tagline": "La obra de van Eemeren y Grootendorst que integra argumentación, comunicación y falacias desde la pragma-dialéctica",
+      "category": "Logic",
+      "color": "#8B5CF6",
+      "tags": [
+        "pragma-dialéctica",
+        "argumentación",
+        "falacias"
+      ],
+      "relatedTopics": [
+        "pragma-dialectica",
+        "argumentacion",
+        "comunicacion",
+        "falacia-logica",
+        "austin",
+        "searle"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "argumento-deductivo",
+      "name": "Argumento deductivo",
+      "tagline": "Razonamiento donde la conclusión emana necesariamente de las premisas",
+      "category": "Logic",
+      "color": "#8B5CF6",
+      "tags": [
+        "lógica",
+        "silogismo"
+      ],
+      "relatedTopics": [
+        "logica",
+        "argumento-inductivo",
+        "aristoteles"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "argumento-inductivo",
+      "name": "Argumento inductivo",
+      "tagline": "Probabilidad y generalización a partir de la experiencia",
+      "category": "Logic",
+      "color": "#8B5CF6",
+      "tags": [
+        "lógica",
+        "empirismo"
+      ],
+      "relatedTopics": [
+        "logica",
+        "argumento-deductivo"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "aristoteles",
+      "name": "Aristóteles",
+      "tagline": "Filosofía holística, causalidad y la búsqueda del bien",
+      "category": "Ancient Philosophy",
+      "color": "#8B5CF6",
+      "tags": [
+        "metafísica",
+        "ética",
+        "lógica",
+        "teleología"
+      ],
+      "relatedTopics": [
+        "platon",
+        "kant",
+        "definicion-nominal",
+        "definicion-real"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "arte-de-la-logica",
+      "name": "Arte de la lógica",
+      "tagline": "El estudio sistemático de las reglas que rigen el razonar y el argumentar correctamente",
+      "category": "Logic",
+      "color": "#8B5CF6",
+      "tags": [
+        "razonamiento",
+        "argumentación",
+        "aristotelismo"
+      ],
+      "relatedTopics": [
+        "la-logica",
+        "la-logica-como-arte",
+        "la-logica-como-ciencia",
+        "ciencia-de-la-logica",
+        "falacias-logicas-las-59-falacias-logicas-mas-poderosas",
+        "aristoteles",
+        "logic"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "austin",
+      "name": "John Langshaw Austin",
+      "tagline": "El pionero de los actos performativos",
+      "category": "Philosophy of Language",
+      "color": "#EC4899",
+      "tags": [
+        "lenguaje ordinario",
+        "pragmática"
+      ],
+      "relatedTopics": [
+        "searle",
+        "argumentacion"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "ciencia-de-la-logica",
+      "name": "Ciencia de la Lógica",
+      "tagline": "El estudio de la estructura del pensamiento puro",
+      "category": "Logic",
+      "color": "#8B5CF6",
+      "tags": [
+        "hegel",
+        "dialéctica"
+      ],
+      "relatedTopics": [
+        "la-logica",
+        "arte-de-la-logica"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "comunicacion",
+      "name": "Comunicación",
+      "tagline": "El intercambio de significado desde la pragmática",
+      "category": "Philosophy of Language",
+      "color": "#EC4899",
+      "tags": [
+        "lenguaje",
+        "interacción social"
+      ],
+      "relatedTopics": [
+        "austin",
+        "searle",
+        "pragma-dialectica"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "concepto-de-la-filosofia",
+      "name": "Concepto de la Filosofía: Origen y Definición",
+      "tagline": "Etimología, definición nominal y real, y desarrollo histórico del término",
+      "category": "Core Philosophy",
+      "color": "#14B8A6",
+      "tags": [
+        "concepto",
+        "definición",
+        "historia de la filosofía",
+        "etimología"
+      ],
+      "relatedTopics": [
+        "el-concepto-de-la-filosofia",
+        "definicion-nominal",
+        "definicion-real",
+        "introduccion-a-la-filosofia",
+        "platon",
+        "aristoteles",
+        "kant"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "de-anima",
+      "name": "De Anima",
+      "tagline": "El tratado aristotélico sobre la naturaleza del alma",
+      "category": "Ancient Philosophy",
+      "color": "#4F46E5",
+      "tags": [
+        "aristóteles",
+        "psicología",
+        "metafísica"
+      ],
+      "relatedTopics": [
+        "aristoteles",
+        "introduccion-a-la-filosofia"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "definicion-nominal",
+      "name": "Definición Nominal",
+      "tagline": "Definir un concepto a través de su nombre y características externas",
+      "category": "Core Philosophy",
+      "color": "#EC4899",
+      "tags": [
+        "definición",
+        "lenguaje",
+        "semántica",
+        "epistemología"
+      ],
+      "relatedTopics": [
+        "definicion-real",
+        "concepto-de-la-filosofia",
+        "el-concepto-de-la-filosofia",
+        "introduccion-a-la-filosofia"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "definicion-real",
+      "name": "Definición Real",
+      "tagline": "Descripción precisa de la esencia o naturaleza de algo",
+      "category": "Core Philosophy",
+      "color": "#F97316",
+      "tags": [
+        "definición",
+        "esencia",
+        "ontología",
+        "epistemología"
+      ],
+      "relatedTopics": [
+        "definicion-nominal",
+        "concepto-de-la-filosofia",
+        "el-concepto-de-la-filosofia",
+        "introduccion-a-la-filosofia"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "democrito",
+      "name": "Demócrito",
+      "tagline": "El padre del atomismo materialista",
+      "category": "Ancient Philosophy",
+      "color": "#4F46E5",
+      "tags": [
+        "presocráticos",
+        "materialismo"
+      ],
+      "relatedTopics": [
+        "de-anima",
+        "platon",
+        "aristoteles"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "el-concepto-de-la-filosofia",
+      "name": "¿Qué es la Filosofía? Posiciones y Debates",
+      "tagline": "Positivismo, idealismo y realismo ante la pregunta por la filosofía",
+      "category": "Core Philosophy",
+      "color": "#10B981",
+      "tags": [
+        "concepto",
+        "definición",
+        "positivismo",
+        "idealismo",
+        "realismo"
+      ],
+      "relatedTopics": [
+        "concepto-de-la-filosofia",
+        "introduccion-a-la-filosofia",
+        "definicion-nominal",
+        "definicion-real",
+        "platon",
+        "aristoteles",
+        "kant"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "el-dios-de-la-edad-media",
+      "name": "El Dios de la Edad Media",
+      "tagline": "La evolución de la concepción divina en occidente",
+      "category": "Medieval Philosophy",
+      "color": "#F59E0B",
+      "tags": [
+        "historia",
+        "teología"
+      ],
+      "relatedTopics": [
+        "agustin-de-hipona",
+        "monoteismo",
+        "antropomorfizacion"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "el-paso-al-monoteismo",
+      "name": "El Paso al Monoteísmo",
+      "tagline": "La transición del politeísmo antiguo a la fe medieval",
+      "category": "Medieval Philosophy",
+      "color": "#F59E0B",
+      "tags": [
+        "historia",
+        "religión"
+      ],
+      "relatedTopics": [
+        "el-dios-de-la-edad-media",
+        "monoteismo"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "el-sistema-de-santo-tomas-de-aquino",
+      "name": "El Sistema de Santo Tomás",
+      "tagline": "La síntesis definitiva entre aristotelismo y cristianismo",
+      "category": "Medieval Philosophy",
+      "color": "#F59E0B",
+      "tags": [
+        "escolástica",
+        "tomismo"
+      ],
+      "relatedTopics": [
+        "santo-tomas-de-aquino",
+        "pensamiento-y-ser",
+        "existencia-de-dios"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "esencia-de-dios",
+      "name": "Esencia de Dios",
+      "tagline": "La naturaleza ontológica del ser supremo",
+      "category": "Medieval Philosophy",
+      "color": "#F59E0B",
+      "tags": [
+        "metafísica",
+        "teología"
+      ],
+      "relatedTopics": [
+        "existencia-de-dios",
+        "santo-tomas-de-aquino"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "existencia-de-dios",
+      "name": "Existencia de Dios",
+      "tagline": "Demostraciones racionales del ser supremo",
+      "category": "Medieval Philosophy",
+      "color": "#F59E0B",
+      "tags": [
+        "metafísica",
+        "teodicea"
+      ],
+      "relatedTopics": [
+        "santo-tomas-de-aquino",
+        "esencia-de-dios"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "falacia-logica",
+      "name": "Falacia lógica",
+      "tagline": "Errores de razonamiento que invalidan la argumentación",
+      "category": "Logic",
+      "color": "#8B5CF6",
+      "tags": [
+        "retórica",
+        "pensamiento crítico"
+      ],
+      "relatedTopics": [
+        "logica",
+        "argumentacion",
+        "falacias-logicas-las-59-falacias-logicas-mas-poderosas"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "falacias-general",
+      "name": "Falacias (General)",
+      "tagline": "Errores comunes en la comunicación y el debate",
+      "category": "Logic",
+      "color": "#8B5CF6",
+      "tags": [
+        "retórica",
+        "debate"
+      ],
+      "relatedTopics": [
+        "falacia-logica",
+        "argumentacion",
+        "pragma-dialectica"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "falacias-logicas-las-59-falacias-logicas-mas-poderosas",
+      "name": "Falacias lógicas- Las 59 falacias lógicas más poderosas",
+      "tagline": "La obra de Steve Allen que cataloga las falacias lógicas más comunes para afinar el pensamiento crítico",
+      "category": "Logic",
+      "color": "#8B5CF6",
+      "tags": [
+        "falacias",
+        "pensamiento-crítico",
+        "argumentación"
+      ],
+      "relatedTopics": [
+        "falacia-logica",
+        "argumentacion",
+        "logica",
+        "arte-de-la-logica",
+        "la-logica-como-arte",
+        "programacion-neurolinguistica-pnl",
+        "logic"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "fundamentos-de-filosofia",
+      "name": "Fundamentos de Filosofía",
+      "tagline": "Introducción al saber filosófico según Millán Puelles",
+      "category": "Core Philosophy",
+      "color": "#F59E0B",
+      "tags": [
+        "millán puelles",
+        "introducción",
+        "escolástica",
+        "saber filosófico"
+      ],
+      "relatedTopics": [
+        "introduccion-a-la-filosofia",
+        "el-concepto-de-la-filosofia",
+        "definicion-nominal",
+        "definicion-real"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "iconografia",
+      "name": "Iconografía Medieval",
+      "tagline": "La representación visual y simbólica de lo divino",
+      "category": "Medieval Philosophy",
+      "color": "#F59E0B",
+      "tags": [
+        "arte",
+        "simbolismo"
+      ],
+      "relatedTopics": [
+        "el-dios-de-la-edad-media",
+        "antropomorfizacion"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "introduccion-a-la-filosofia",
+      "name": "Introducción a la Filosofía",
+      "tagline": "Los fundamentos y estructuras del pensar filosófico",
+      "category": "Core Philosophy",
+      "color": "#2DD4BF",
+      "tags": [
+        "introducción",
+        "fundamentos",
+        "historia de la filosofía",
+        "epistemología"
+      ],
+      "relatedTopics": [
+        "el-concepto-de-la-filosofia",
+        "fundamentos-de-filosofia",
+        "platon",
+        "aristoteles",
+        "kant"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "kant",
+      "name": "Kant",
+      "tagline": "La razón crítica y los límites del conocimiento humano",
+      "category": "Modern Philosophy",
+      "color": "#3B82F6",
+      "tags": [
+        "epistemología",
+        "ética",
+        "metafísica",
+        "ilustración"
+      ],
+      "relatedTopics": [
+        "platon",
+        "aristoteles",
+        "el-concepto-de-la-filosofia"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "la-concepcion-de-dios-en-el-occidente-medieval",
+      "name": "La concepción de Dios en el Occidente medieval",
+      "tagline": "La idea de Dios forjada por la síntesis de la fe cristiana y la filosofía griega en la Edad Media",
+      "category": "Medieval Philosophy",
+      "color": "#F59E0B",
+      "tags": [
+        "teología",
+        "monoteísmo",
+        "metafísica"
+      ],
+      "relatedTopics": [
+        "el-dios-de-la-edad-media",
+        "agustin-de-hipona",
+        "neoplatonismo",
+        "monoteismo",
+        "el-paso-al-monoteismo",
+        "iconografia",
+        "aristoteles"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "la-logica",
+      "name": "La Lógica",
+      "tagline": "El estudio de las estructuras del pensamiento",
+      "category": "Logic",
+      "color": "#8B5CF6",
+      "tags": [
+        "aristotelismo",
+        "fundamentos"
+      ],
+      "relatedTopics": [
+        "ciencia-de-la-logica",
+        "arte-de-la-logica"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "la-logica-como-arte",
+      "name": "La lógica como arte",
+      "tagline": "La perspectiva que entiende la lógica como una habilidad creativa para razonar y comunicar",
+      "category": "Logic",
+      "color": "#8B5CF6",
+      "tags": [
+        "razonamiento",
+        "argumentación",
+        "aristotelismo"
+      ],
+      "relatedTopics": [
+        "arte-de-la-logica",
+        "la-logica",
+        "la-logica-como-ciencia",
+        "ciencia-de-la-logica",
+        "falacias-logicas-las-59-falacias-logicas-mas-poderosas",
+        "aristoteles",
+        "logic"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "la-logica-como-ciencia",
+      "name": "La Lógica como Ciencia",
+      "tagline": "El estudio de las leyes necesarias del entendimiento",
+      "category": "Logic",
+      "color": "#8B5CF6",
+      "tags": [
+        "epistemología",
+        "formalismo"
+      ],
+      "relatedTopics": [
+        "logica",
+        "ciencia-de-la-logica"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "la-naturaleza-del-alma",
+      "name": "La Naturaleza del Alma",
+      "tagline": "El principio vital inmaterial según el pensamiento antiguo",
+      "category": "Ancient Philosophy",
+      "color": "#4F46E5",
+      "tags": [
+        "aristóteles",
+        "psicología"
+      ],
+      "relatedTopics": [
+        "de-anima",
+        "sustancia-del-alma",
+        "la-relacion-entre-el-alma-y-el-cuerpo"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "la-personalidad-de-santo-tomas-de-aquino",
+      "name": "La personalidad de Santo Tomás de Aquino",
+      "tagline": "El carácter intelectual de Aquino y su empeño en reconciliar fe y razón",
+      "category": "Medieval Philosophy",
+      "color": "#F59E0B",
+      "tags": [
+        "escolástica",
+        "aristotelismo",
+        "biografía"
+      ],
+      "relatedTopics": [
+        "tomas-de-aquino",
+        "santo-tomas-de-aquino",
+        "el-sistema-de-santo-tomas-de-aquino",
+        "sistematizacion-teologica",
+        "existencia-de-dios",
+        "aristoteles"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "la-relacion-entre-el-alma-y-el-cuerpo",
+      "name": "La relación entre el alma y el cuerpo",
+      "tagline": "La tesis hilemórfica de Aristóteles según la cual el alma es la forma y actualidad del cuerpo",
+      "category": "Ancient Philosophy",
+      "color": "#4F46E5",
+      "tags": [
+        "aristóteles",
+        "psicología",
+        "hilemorfismo"
+      ],
+      "relatedTopics": [
+        "de-anima",
+        "la-naturaleza-del-alma",
+        "sustancia-del-alma",
+        "potencias-del-alma",
+        "nutricion-y-crecimiento",
+        "platon",
+        "democrito"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "literatura-religiosa-medieval-en-centroeuropa",
+      "name": "Literatura religiosa medieval en Centroeuropa",
+      "tagline": "La producción escrita religiosa de la Edad Media centroeuropea, entre la teología escolástica y el neoplatonismo",
+      "category": "Medieval Philosophy",
+      "color": "#F59E0B",
+      "tags": [
+        "literatura",
+        "teología",
+        "escolástica"
+      ],
+      "relatedTopics": [
+        "por-las-rutas-medievales-del-saber",
+        "sistematizacion-teologica",
+        "neoplatonismo",
+        "razon-y-fe",
+        "san-anselmo",
+        "tomas-de-aquino"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "logica",
+      "name": "Lógica",
+      "tagline": "El estudio de las leyes del pensamiento",
+      "category": "Logic",
+      "color": "#8B5CF6",
+      "tags": [
+        "razonamiento",
+        "inferencia"
+      ],
+      "relatedTopics": [
+        "la-logica",
+        "falacia-logica",
+        "argumento-deductivo",
+        "argumento-inductivo",
+        "arte-de-la-logica",
+        "la-logica-como-arte"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "monoteismo",
+      "name": "Monoteísmo",
+      "tagline": "La creencia en la unicidad y singularidad de Dios",
+      "category": "Medieval Philosophy",
+      "color": "#F59E0B",
+      "tags": [
+        "teología",
+        "religiones abrahámicas"
+      ],
+      "relatedTopics": [
+        "agustin-de-hipona",
+        "el-paso-al-monoteismo"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "neoplatonismo",
+      "name": "Neoplatonismo",
+      "tagline": "La corriente mística iniciada por Plotino que reinterpretó a Platón e influyó en el pensamiento medieval",
+      "category": "Medieval Philosophy",
+      "color": "#F59E0B",
+      "tags": [
+        "platonismo",
+        "mística",
+        "metafísica"
+      ],
+      "relatedTopics": [
+        "platon",
+        "agustin-de-hipona",
+        "la-concepcion-de-dios-en-el-occidente-medieval",
+        "por-las-rutas-medievales-del-saber",
+        "universales",
+        "razon-y-fe",
+        "sistematizacion-teologica",
+        "literatura-religiosa-medieval-en-centroeuropa"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "nutricion-y-crecimiento",
+      "name": "Nutrición y Crecimiento",
+      "tagline": "Procesos fundamentales de la vida según el hilemorfismo",
+      "category": "Ancient Philosophy",
+      "color": "#4F46E5",
+      "tags": [
+        "aristóteles",
+        "biología"
+      ],
+      "relatedTopics": [
+        "de-anima",
+        "potencias-del-alma"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "pensamiento-y-ser",
+      "name": "Pensamiento y Ser",
+      "tagline": "La relación dialéctica entre la mente y la realidad divina",
+      "category": "Medieval Philosophy",
+      "color": "#F59E0B",
+      "tags": [
+        "metafísica",
+        "tomismo"
+      ],
+      "relatedTopics": [
+        "santo-tomas-de-aquino",
+        "esencia-de-dios"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "platon",
+      "name": "Platón",
+      "tagline": "Teoría de las Formas y la búsqueda de la verdad eterna",
+      "category": "Ancient Philosophy",
+      "color": "#6366F1",
+      "tags": [
+        "metafísica",
+        "teoría de las formas",
+        "alma",
+        "idealismo"
+      ],
+      "relatedTopics": [
+        "aristoteles",
+        "kant",
+        "el-concepto-de-la-filosofia"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "por-las-rutas-medievales-del-saber",
+      "name": "Por las rutas medievales del saber",
+      "tagline": "Exploración de la filosofía de los siglos XII y XIII",
+      "category": "Medieval Philosophy",
+      "color": "#F59E0B",
+      "tags": [
+        "historia",
+        "neoplatonismo"
+      ],
+      "relatedTopics": [
+        "san-anselmo",
+        "universales",
+        "razon-y-fe"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "potencias-del-alma",
+      "name": "Potencias del Alma",
+      "tagline": "Las facultades sensitivas e intelectuales del ser humano",
+      "category": "Ancient Philosophy",
+      "color": "#4F46E5",
+      "tags": [
+        "aristóteles",
+        "psicología"
+      ],
+      "relatedTopics": [
+        "de-anima",
+        "sustancia-del-alma"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "pragma-dialectica",
+      "name": "Pragma-dialéctica",
+      "tagline": "Resolución de conflictos a través del diálogo crítico",
+      "category": "Philosophy of Language",
+      "color": "#EC4899",
+      "tags": [
+        "argumentación",
+        "dialéctica"
+      ],
+      "relatedTopics": [
+        "argumentacion",
+        "austin",
+        "searle"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "programacion-neurolinguistica-pnl",
+      "name": "Programación Neurolingüística (PNL)",
+      "tagline": "Enfoque de desarrollo personal cuestionado como pseudociencia por su falta de fundamento empírico",
+      "category": "Applied Philosophy",
+      "color": "#10B981",
+      "tags": [
+        "pseudociencia",
+        "pensamiento-crítico",
+        "falacias"
+      ],
+      "relatedTopics": [
+        "falacias-logicas-las-59-falacias-logicas-mas-poderosas",
+        "falacia-logica",
+        "argumento-inductivo",
+        "argumento-deductivo",
+        "logica"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "razon-y-fe",
+      "name": "Razón y Fe",
+      "tagline": "El gran debate de la armonía intelectual medieval",
+      "category": "Medieval Philosophy",
+      "color": "#F59E0B",
+      "tags": [
+        "epistemología",
+        "teología"
+      ],
+      "relatedTopics": [
+        "santo-tomas-de-aquino",
+        "san-anselmo",
+        "neoplatonismo"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "san-anselmo",
+      "name": "San Anselmo de Aosta",
+      "tagline": "El padre de la escolástica y el argumento ontológico",
+      "category": "Medieval Philosophy",
+      "color": "#F59E0B",
+      "tags": [
+        "teología",
+        "ontología"
+      ],
+      "relatedTopics": [
+        "razon-y-fe",
+        "por-las-rutas-medievales-del-saber",
+        "santo-tomas-de-aquino"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "santo-tomas-de-aquino",
+      "name": "Santo Tomás de Aquino",
+      "tagline": "El buey mudo que armonizó fe y razón",
+      "category": "Medieval Philosophy",
+      "color": "#F59E0B",
+      "tags": [
+        "escolástica",
+        "teología",
+        "aristotelismo"
+      ],
+      "relatedTopics": [
+        "el-sistema-de-santo-tomas-de-aquino",
+        "existencia-de-dios",
+        "esencia-de-dios",
+        "alberto-magno",
+        "tomas-de-aquino",
+        "la-personalidad-de-santo-tomas-de-aquino",
+        "sistematizacion-teologica"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "searle",
+      "name": "John Searle",
+      "tagline": "Teoría de los actos de habla e intencionalidad",
+      "category": "Philosophy of Language",
+      "color": "#EC4899",
+      "tags": [
+        "actos de habla",
+        "mente",
+        "pragmática"
+      ],
+      "relatedTopics": [
+        "argumentacion-comunicacion-y-falacias-una-perspectiva-pragma-dialectica",
+        "comunicacion",
+        "austin"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "sistematizacion-teologica",
+      "name": "Sistematización teológica",
+      "tagline": "El esfuerzo medieval por organizar el conocimiento teológico en un sistema racional coherente",
+      "category": "Medieval Philosophy",
+      "color": "#F59E0B",
+      "tags": [
+        "escolástica",
+        "teología",
+        "razón-y-fe"
+      ],
+      "relatedTopics": [
+        "tomas-de-aquino",
+        "la-personalidad-de-santo-tomas-de-aquino",
+        "por-las-rutas-medievales-del-saber",
+        "razon-y-fe",
+        "universales",
+        "neoplatonismo",
+        "literatura-religiosa-medieval-en-centroeuropa",
+        "san-anselmo"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "stoicism",
+      "name": "Stoicism",
+      "tagline": "Live according to nature and reason",
+      "category": "Ancient Philosophy",
+      "color": "#2DD4BF",
+      "tags": [
+        "virtue",
+        "ethics",
+        "mindfulness",
+        "ancient greece"
+      ],
+      "relatedTopics": [
+        "ethics",
+        "existentialism"
+      ],
+      "lang": "en"
+    },
+    {
+      "id": "sustancia-del-alma",
+      "name": "Sustancia del Alma",
+      "tagline": "La naturaleza inmaterial y eterna según el aristotelismo",
+      "category": "Ancient Philosophy",
+      "color": "#4F46E5",
+      "tags": [
+        "aristóteles",
+        "psicología"
+      ],
+      "relatedTopics": [
+        "de-anima",
+        "nutricion-y-crecimiento",
+        "potencias-del-alma",
+        "la-relacion-entre-el-alma-y-el-cuerpo"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "tomas-de-aquino",
+      "name": "Tomás de Aquino",
+      "tagline": "El teólogo dominico que buscó la síntesis entre la fe cristiana y la razón aristotélica",
+      "category": "Medieval Philosophy",
+      "color": "#F59E0B",
+      "tags": [
+        "escolástica",
+        "teología",
+        "aristotelismo"
+      ],
+      "relatedTopics": [
+        "santo-tomas-de-aquino",
+        "la-personalidad-de-santo-tomas-de-aquino",
+        "sistematizacion-teologica",
+        "el-sistema-de-santo-tomas-de-aquino",
+        "razon-y-fe",
+        "aristoteles",
+        "san-anselmo"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "universales",
+      "name": "Problema de los Universales",
+      "tagline": "El debate sobre la realidad de los conceptos abstractos",
+      "category": "Medieval Philosophy",
+      "color": "#F59E0B",
+      "tags": [
+        "metafísica",
+        "escolástica"
+      ],
+      "relatedTopics": [
+        "por-las-rutas-medievales-del-saber",
+        "santo-tomas-de-aquino"
+      ],
+      "lang": "es"
+    }
+  ]
+}

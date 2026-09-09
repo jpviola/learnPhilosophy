@@ -6,12 +6,8 @@ import type { ChatMessage, TutorMode } from "~/lib/agent/types";
 import type { TutorAction } from "~/lib/agent/tools/registry";
 
 export interface AskContext {
-  topicName: string;
-  topicDescription: string;
-  topicCategory: string;
-  topicBody?: string;
-  ontologyContext?: string;
-  resourceTitles: string[];
+  /** Topic the learner is asking from; omit for a general (untethered) chat. */
+  slug?: string;
   /** Enable tool use (topic navigation + learning paths) for this surface. */
   tools?: boolean;
 }
@@ -20,6 +16,9 @@ export interface AskContext {
  * Shared chat logic for the topic panel and the global chat bar: streams an
  * answer from /api/ask, tracks history, and personalizes the request with the
  * learner's level and memory. Presentation stays in the components.
+ *
+ * The request carries only the question and the learner's own preferences — the
+ * tutor's grounding context is looked up server-side from `slug`.
  */
 export function useAsk(opts: {
   context: () => AskContext;

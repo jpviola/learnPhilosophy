@@ -1,11 +1,9 @@
 ---
 id: concepto-de-la-filosofia
-name: Concepto de la Filosofía
-tagline: Definición, origen y desarrollo histórico del término filosofía
+name: "Concepto de la Filosofía: Origen y Definición"
+tagline: Etimología, definición nominal y real, y desarrollo histórico del término
 category: Core Philosophy
 color: "#14B8A6"
-resourceCount: 15
-learnerCount: 5100
 tags:
   - concepto
   - definición

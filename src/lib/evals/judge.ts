@@ -1,5 +1,6 @@
-import OpenAI from "openai";
 import Anthropic from "@anthropic-ai/sdk";
+import { createNebiusClient, nebiusModel } from "~/lib/llm/openai-client";
+import { anthropicModel } from "~/lib/llm/anthropic-client";
 
 // LLM-as-judge for answer-quality evals. Grades a tutor answer against the golden
 // expected key points and returns a structured verdict. Needs a provider key; the
@@ -25,8 +26,8 @@ function buildUser(question: string, answer: string, expected: string[]): string
 async function complete(system: string, user: string): Promise<string> {
   const nebiusKey = process.env.NEBIUS_API_KEY;
   if (nebiusKey) {
-    const client = new OpenAI({ baseURL: "https://api.tokenfactory.nebius.com/v1/", apiKey: nebiusKey });
-    const model = process.env.NEBIUS_MODEL ?? "MiniMaxAI/MiniMax-M2.5-fast";
+    const client = createNebiusClient(nebiusKey);
+    const model = nebiusModel();
     const res = await client.chat.completions.create({
       model,
       max_tokens: 512,
@@ -41,7 +42,7 @@ async function complete(system: string, user: string): Promise<string> {
   if (anthropicKey) {
     const client = new Anthropic({ apiKey: anthropicKey });
     const res = await client.messages.create({
-      model: "claude-sonnet-4-6",
+      model: anthropicModel(),
       max_tokens: 512,
       system,
       messages: [{ role: "user", content: user }],

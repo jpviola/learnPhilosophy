@@ -11,6 +11,7 @@ const TOPICS_DIR = join(root, "src", "content", "topics");
 const RAW_DIR = join(root, "raw");
 const OUTPUTS_DIR = join(root, "outputs");
 const INDEX_FILE = join(TOPICS_DIR, "_index.md");
+const META_FILE = join(root, "src", "content", "topics-meta.json");
 
 // Seed topics defined in code (src/lib/topics.ts), not as .md files.
 const SEED_SLUGS = [
@@ -77,10 +78,12 @@ async function loadTopics() {
       name: data.name || file.replace(/\.md$/, ""),
       tagline: data.tagline || "",
       category: data.category || "",
+      color: data.color ? String(data.color) : undefined,
       tags: Array.isArray(data.tags) ? data.tags : [],
       relatedTopics: Array.isArray(data.relatedTopics) ? data.relatedTopics : [],
       lang: data.lang || "es",
       bodyLength: body.length,
+      body,
     });
   }
   return topics;
@@ -112,6 +115,67 @@ function buildIndex(topics) {
     }
   }
   return out;
+}
+
+/**
+ * The topic metadata the browser needs (search, graph, cards) with the markdown
+ * bodies left out — they are 90% of the weight and only ever read server-side.
+ * Fabricated frontmatter counts (learnerCount) are deliberately not carried over.
+ */
+function buildMeta(topics) {
+  const entries = [...topics]
+    .sort((a, b) => a.slug.localeCompare(b.slug))
+    .map((t) => ({
+      id: t.slug,
+      name: t.name,
+      tagline: t.tagline,
+      category: t.category,
+      ...(t.color ? { color: t.color } : {}),
+      tags: t.tags,
+      relatedTopics: t.relatedTopics,
+      lang: t.lang,
+    }));
+  // No timestamp: the file must be byte-identical when the topics haven't
+  // changed, so CI can diff it to catch a forgotten `npm run knowledge`.
+  return `${JSON.stringify({ topics: entries }, null, 2)}\n`;
+}
+
+// Near-duplicate detection. Compiling the same source twice produces two topics
+// with different slugs, which the slug check cannot see — but the graph, search
+// and the tutor all can. Deliberately simple tokenization; this only has to be
+// good enough to notice that two bodies say the same thing.
+const DUPLICATE_THRESHOLD = 0.4;
+
+function contentTokens(body) {
+  return new Set(
+    body
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/\p{Diacritic}/gu, "")
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length > 3)
+  );
+}
+
+function nearDuplicates(topics) {
+  const withTokens = topics.map((t) => ({ ...t, tokens: contentTokens(t.body) }));
+  const found = [];
+  for (let i = 0; i < withTokens.length; i++) {
+    for (let j = i + 1; j < withTokens.length; j++) {
+      const a = withTokens[i].tokens;
+      const b = withTokens[j].tokens;
+      if (a.size === 0 || b.size === 0) continue;
+      let shared = 0;
+      for (const t of a) if (b.has(t)) shared++;
+      const similarity = shared / (a.size + b.size - shared);
+      if (similarity >= DUPLICATE_THRESHOLD) {
+        found.push(
+          `${(similarity * 100).toFixed(0)}% — ${withTokens[i].slug} ↔ ${withTokens[j].slug}`
+        );
+      }
+    }
+  }
+  return found;
 }
 
 function healthCheck(topics) {
@@ -163,18 +227,21 @@ async function main() {
   const topics = await loadTopics();
   const issues = healthCheck(topics);
   const raw = await uncompiledRaw(topics);
+  const dupes = nearDuplicates(topics);
 
   await writeFile(INDEX_FILE, buildIndex(topics), "utf8");
+  await writeFile(META_FILE, buildMeta(topics), "utf8");
 
   const date = new Date().toISOString().slice(0, 10);
   const totalIssues =
-    issues.broken.length + issues.orphans.length + issues.missing.length + issues.duplicates.length;
+    issues.broken.length + issues.orphans.length + issues.missing.length + issues.duplicates.length + dupes.length;
   let report = `# Health check — ${date}\n\n`;
   report += `${topics.length} topics · ${totalIssues} issues · ${raw.length} uncompiled raw source(s)\n\n`;
   report += section("Broken backlinks (relatedTopics → unknown slug)", issues.broken, "None ✓") + "\n";
   report += section("Missing frontmatter", issues.missing, "None ✓") + "\n";
   report += section("Orphan topics (no links in or out)", issues.orphans, "None ✓") + "\n";
   report += section("Duplicate slugs", issues.duplicates, "None ✓") + "\n";
+  report += section("Near-duplicate content (same material compiled twice)", dupes, "None ✓") + "\n";
   report += section("Raw sources not yet compiled", raw, "None — raw/ is fully compiled ✓") + "\n";
 
   await mkdir(OUTPUTS_DIR, { recursive: true });
@@ -182,11 +249,12 @@ async function main() {
   await writeFile(reportFile, report, "utf8");
 
   console.log(`✓ Wrote ${INDEX_FILE.replace(root + "/", "").replace(root + "\\", "")}`);
+  console.log(`✓ Wrote src/content/topics-meta.json (${topics.length} topics)`);
   console.log(`✓ Wrote outputs/health-check-${date}.md`);
   console.log(
     `\n${topics.length} topics · ${issues.broken.length} broken links · ` +
       `${issues.orphans.length} orphans · ${issues.missing.length} missing-fields · ` +
-      `${raw.length} uncompiled`
+      `${dupes.length} near-duplicates · ${raw.length} uncompiled`
   );
   if (totalIssues > 0) {
     console.log("\nSee the health report for details.");

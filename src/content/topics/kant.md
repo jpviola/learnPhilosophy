@@ -4,8 +4,6 @@ name: Kant
 tagline: La razón crítica y los límites del conocimiento humano
 category: Modern Philosophy
 color: "#3B82F6"
-resourceCount: 38
-learnerCount: 8700
 tags:
   - epistemología
   - ética

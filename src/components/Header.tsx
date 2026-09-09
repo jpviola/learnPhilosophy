@@ -76,20 +76,9 @@ export function Header() {
               </A>
             )}
 
+            {/* No "sign in": there are no accounts. The learner's level and
+                history live in localStorage, so nothing here to log into. */}
             <LanguageSwitcher dark={isHome()} />
-
-            <a
-              href={isHome() ? "#" : "#resources"}
-              class={clsx(
-                "text-sm transition-colors duration-150",
-                "focus-visible:ring-2 focus-visible:ring-emerald-500 rounded",
-                isHome()
-                  ? "text-white/50 hover:text-emerald-400"
-                  : "text-brand-muted hover:text-brand-text"
-              )}
-            >
-              {t("header.signIn")}
-            </a>
           </nav>
         </div>
       </div>

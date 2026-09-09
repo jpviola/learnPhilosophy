@@ -4,8 +4,6 @@ name: Definición Nominal
 tagline: Definir un concepto a través de su nombre y características externas
 category: Core Philosophy
 color: "#EC4899"
-resourceCount: 10
-learnerCount: 2800
 tags:
   - definición
   - lenguaje

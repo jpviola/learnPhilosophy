@@ -39,7 +39,9 @@ Set **at least one** provider (see `.env.example`):
 | `NEBIUS_API_KEY` | Nebius Token Factory key (primary, cheapest). |
 | `NEBIUS_MODEL` | Override model. Default: `MiniMaxAI/MiniMax-M2.5-fast` (non-reasoning). |
 | `NEBIUS_EMBED_MODEL` | Optional. Enables semantic (embedding) retrieval; lexical if unset. |
+| `NEBIUS_BASE_URL` | Optional. Any OpenAI-compatible endpoint (self-hosted model, test stub). |
 | `ANTHROPIC_API_KEY` | Anthropic Claude (fallback). |
+| `ANTHROPIC_MODEL` | Override model. Default: `claude-sonnet-5`. |
 | `OPENSPACE_URL` | OpenSpace MCP endpoint (skill caching). |
 
 Priority: `NEBIUS_API_KEY` → `ANTHROPIC_API_KEY` → `OPENSPACE_URL`.
@@ -50,22 +52,26 @@ The chat endpoint is a thin HTTP handler; the work lives in composable layers
 under `src/lib`, mirroring a production AI stack:
 
 ```
-src/routes/api/ask.ts      HTTP handler: rate limit → validate → pipeline → stream
+src/routes/api/ask.ts      HTTP handler: rate limit → validate → resolve → pipeline → stream
+src/lib/agent/context.ts   Resolves the grounding context (body, ontology, resources) from a slug
 src/lib/agent/pipeline.ts  Orchestrates provider selection + output filtering
 src/lib/llm/               Provider adapters (nebius, anthropic, openspace) + fallback
 src/lib/prompts/           System-prompt templates (locale-aware)
 src/lib/security/          input-guard (limits, rate limit), output-filter (<think>)
 src/lib/agent/             conversation (history), types
 src/lib/ontology.ts        Typed, validated knowledge graph injected into prompts
-src/lib/content.ts         Loads topic markdown from src/content/topics/*.md
+src/lib/content.ts         Topic metadata (client-safe) from src/content/topics-meta.json
+src/lib/content-body.ts    Markdown bodies, server-only — never import from a component
 src/i18n/locale.ts         Supported locales (es, en, pt, it, fr)
 ```
 
 ### Adding a topic
 
 Create a markdown file in `src/content/topics/` following `_template.md`
-(frontmatter: `id`, `name`, `tagline`, `category`, `tags`, `relatedTopics`).
-It is picked up automatically.
+(frontmatter: `id`, `name`, `tagline`, `category`, `tags`, `relatedTopics`), then
+run `npm run knowledge` to regenerate `src/content/topics-meta.json` — the topic
+only appears in search, the graph and the tutor once it is in that file. If you
+forget, the dev server says so on startup.
 
 ### Evals
 
@@ -92,7 +98,7 @@ Drop sources into `raw/`, compile them into topics with the `knowledge-compiler`
 agent, then regenerate the master index + health report:
 
 ```bash
-npm run knowledge   # writes src/content/topics/_index.md + outputs/health-check-*.md
+npm run knowledge   # writes topics/_index.md + topics-meta.json + outputs/health-check-*.md
 ```
 
 See [docs/knowledge-base.md](docs/knowledge-base.md) for the full

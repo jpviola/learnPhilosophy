@@ -14,11 +14,8 @@ export function GlobalChatBar() {
 
   onMount(hydrateLearner);
 
+  // No slug: the server grounds this surface in the general philosophy context.
   const context = (): AskContext => ({
-    topicName: t("chat.generalTopic"),
-    topicDescription: t("chat.generalDescription"),
-    topicCategory: "Philosophy",
-    resourceTitles: [],
     tools: true, // the tutor can navigate the graph and build paths
   });
 

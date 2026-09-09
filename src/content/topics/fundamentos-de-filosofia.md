@@ -4,8 +4,6 @@ name: Fundamentos de Filosofía
 tagline: Introducción al saber filosófico según Millán Puelles
 category: Core Philosophy
 color: "#F59E0B"
-resourceCount: 12
-learnerCount: 3400
 tags:
   - millán puelles
   - introducción

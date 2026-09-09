@@ -6,10 +6,11 @@
 const CHARS_PER_TOKEN = 4;
 
 // Approximate USD per 1K tokens by provider (open-source models on Nebius are
-// far cheaper than hosted frontier models). Tune as pricing changes.
+// far cheaper than hosted frontier models). Tune as pricing changes — the
+// anthropic row tracks DEFAULT_ANTHROPIC_MODEL (Sonnet 5: $2/$10 per 1M).
 const COST_PER_1K: Record<string, { input: number; output: number }> = {
   nebius: { input: 0.0002, output: 0.0006 },
-  anthropic: { input: 0.003, output: 0.015 },
+  anthropic: { input: 0.002, output: 0.01 },
   openspace: { input: 0, output: 0 },
 };
 

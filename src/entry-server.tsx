@@ -17,12 +17,9 @@ export default createHandler(() => (
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           <meta name="theme-color" content="#F4EEE8" />
-          <meta
-            name="description"
-            content="Explore philosophy topics, discover connections, and build curated learning paths — from ancient Stoics to modern existentialists."
-          />
           <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-          <title>LearnPhilosophy</title>
+          {/* Title and description are per-page — see components/Seo.tsx. A
+              static pair here would compete with them in the same <head>. */}
           {assets}
         </head>
         <body>

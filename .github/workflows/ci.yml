@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Type safety is the baseline gate (see .claude/rules/testing.md).
+      - name: Typecheck
+        run: npm run typecheck
+
+      # Unit tests + the offline retrieval-grounding eval. No API key needed.
+      - name: Tests
+        run: npm test
+
+      # A topic added without regenerating topics-meta.json is invisible to the
+      # app, so fail the build instead of shipping a half-registered corpus.
+      - name: Knowledge base is in sync
+        run: |
+          npm run knowledge
+          git diff --exit-code -- src/content/topics-meta.json
+
+      - name: Build
+        run: npm run build

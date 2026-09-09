@@ -1,5 +1,4 @@
-import { cache, createAsync } from "@solidjs/router";
-import { getAllContent, type TopicContent } from "~/lib/content";
+import { getAllMeta, type TopicMeta } from "~/lib/content";
 
 // ── Types ──────────────────────────────────────────────────
 
@@ -32,7 +31,6 @@ export interface Topic {
   tagline: string;
   description: string;
   resourceCount: number;
-  learnerCount: number;
   category: string;
   tags: string[];
   color?: string; // accent color hex
@@ -53,7 +51,6 @@ const SEED_TOPICS: Topic[] = [
     description:
       "Stoicism is a school of Hellenistic philosophy founded by Zeno of Citium. It teaches the development of self-control and fortitude as a means of overcoming destructive emotions. Stoics believed that becoming a clear and unbiased thinker allows one to understand the universal reason (logos).",
     resourceCount: 48,
-    learnerCount: 12400,
     category: "Ancient Philosophy",
     tags: ["virtue", "ethics", "mindfulness", "ancient greece"],
     color: "#2DD4BF",
@@ -139,7 +136,6 @@ const SEED_TOPICS: Topic[] = [
     description:
       "Epistemology is the branch of philosophy concerned with knowledge — its nature, sources, scope, and limits. Central questions include: What is knowledge? How is it acquired? What do people know? Is knowledge possible?",
     resourceCount: 62,
-    learnerCount: 8750,
     category: "Core Philosophy",
     tags: ["knowledge", "belief", "justification", "skepticism"],
     color: "#8B5CF6",
@@ -206,7 +202,6 @@ const SEED_TOPICS: Topic[] = [
     description:
       "Ethics is the branch of philosophy that involves systematizing, defending, and recommending concepts of right and wrong conduct. Major approaches include consequentialism, deontology, and virtue ethics.",
     resourceCount: 95,
-    learnerCount: 21000,
     category: "Core Philosophy",
     tags: ["morality", "virtue", "consequentialism", "deontology"],
     color: "#F59E0B",
@@ -273,7 +268,6 @@ const SEED_TOPICS: Topic[] = [
     description:
       "Existentialism is a philosophical movement that emphasizes individual freedom, choice, and responsibility. It holds that humans define their own meaning in life, and try to make rational decisions despite existing in an irrational universe.",
     resourceCount: 57,
-    learnerCount: 16800,
     category: "Modern Philosophy",
     tags: ["freedom", "authenticity", "absurdism", "consciousness"],
     color: "#EC4899",
@@ -339,7 +333,6 @@ const SEED_TOPICS: Topic[] = [
     description:
       "Logic is the study of correct reasoning. It encompasses formal logic (symbolic systems), informal logic (argument analysis), and mathematical logic. Central to philosophy, mathematics, computer science, and linguistics.",
     resourceCount: 74,
-    learnerCount: 9200,
     category: "Core Philosophy",
     tags: ["reasoning", "argumentation", "formal systems", "proof"],
     color: "#3B82F6",
@@ -388,7 +381,6 @@ const SEED_TOPICS: Topic[] = [
     description:
       "Metaphysics is the branch of philosophy that examines the fundamental nature of reality, including the relationship between mind and matter, substance and attribute, possibility and actuality.",
     resourceCount: 83,
-    learnerCount: 7100,
     category: "Core Philosophy",
     tags: ["reality", "existence", "consciousness", "ontology"],
     color: "#6366F1",
@@ -430,7 +422,6 @@ const SEED_TOPICS: Topic[] = [
     description:
       "Political philosophy examines questions about government, justice, rights, law, and the enforcement of a legal code. It engages with questions of legitimacy, authority, freedom, and equality.",
     resourceCount: 71,
-    learnerCount: 13500,
     category: "Applied Philosophy",
     tags: ["justice", "democracy", "rights", "social contract"],
     color: "#10B981",
@@ -494,7 +485,6 @@ const SEED_TOPICS: Topic[] = [
     description:
       "Philosophy of mind studies the nature of the mind, mental events, mental functions, mental properties, consciousness, and their relationship to the physical body.",
     resourceCount: 59,
-    learnerCount: 10200,
     category: "Core Philosophy",
     tags: ["consciousness", "qualia", "dualism", "functionalism"],
     color: "#F97316",
@@ -563,14 +553,11 @@ function slugToLabel(slug: string): string {
     .join(" ");
 }
 
-function topicFromContent(
-  content: TopicContent,
-  nameMap: Map<string, string>
-): Topic {
-  const related = content.meta.relatedTopics ?? [];
+function topicFromContent(meta: TopicMeta, nameMap: Map<string, string>): Topic {
+  const related = meta.relatedTopics ?? [];
 
   const relatedNodes: TopicNode[] = [
-    { id: content.slug, label: content.meta.name, weight: 3 },
+    { id: meta.id, label: meta.name, weight: 3 },
     ...related.map((slug) => ({
       id: slug,
       label: nameMap.get(slug) ?? slugToLabel(slug),
@@ -579,21 +566,20 @@ function topicFromContent(
   ];
 
   const edges: TopicEdge[] = related.map((slug) => ({
-    source: content.slug,
+    source: meta.id,
     target: slug,
   }));
 
   return {
-    id: content.slug,
-    slug: content.slug,
-    name: content.meta.name,
-    tagline: content.meta.tagline,
-    description: content.meta.tagline || content.meta.name,
-    resourceCount: content.meta.resourceCount ?? 0,
-    learnerCount: content.meta.learnerCount ?? 0,
-    category: content.meta.category || "Philosophy",
-    tags: content.meta.tags ?? [],
-    color: content.meta.color,
+    id: meta.id,
+    slug: meta.id,
+    name: meta.name,
+    tagline: meta.tagline,
+    description: meta.tagline || meta.name,
+    resourceCount: 0,
+    category: meta.category || "Philosophy",
+    tags: meta.tags ?? [],
+    color: meta.color,
     isPrimary: false,
     resources: [],
     relatedNodes,
@@ -604,9 +590,9 @@ function topicFromContent(
 const SEED_SLUGS = new Set(SEED_TOPICS.map((t) => t.slug));
 
 // Build a slug→name map from all content so relatedNodes get real labels
-const allContent = getAllContent().filter((c) => !SEED_SLUGS.has(c.slug));
+const allContent = getAllMeta().filter((m) => !SEED_SLUGS.has(m.id));
 const contentNameMap = new Map<string, string>(
-  allContent.map((c) => [c.slug, c.meta.name])
+  allContent.map((m) => [m.id, m.name])
 );
 // Also include seed topics in the name map
 for (const t of SEED_TOPICS) contentNameMap.set(t.slug, t.name);
@@ -645,8 +631,9 @@ export function getFeaturedTopics(): Topic[] {
   return FEATURED_SLUGS.map((s) => getTopicBySlug(s)!).filter(Boolean);
 }
 
+// Counts derived from real data only. There is no learner count here on purpose:
+// the app has no accounts, so any such number would be invented.
 export const STAT_LINE = {
   topics: ALL_TOPICS.length,
   resources: ALL_TOPICS.reduce((acc, t) => acc + t.resourceCount, 0),
-  learners: ALL_TOPICS.reduce((acc, t) => acc + t.learnerCount, 0),
 };

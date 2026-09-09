@@ -37,9 +37,15 @@ composable layers — keep it that way:
 Sources live in `raw/`; the `knowledge-compiler` agent (`.claude/agents/`) compiles
 them into topics in `src/content/topics/` (which feed the ontology + graph + tutor
 RAG). `npm run knowledge` regenerates the master index `src/content/topics/_index.md`
-(skipped by the content loader) and writes `outputs/health-check-*.md` flagging
-broken `relatedTopics`, orphans, and missing frontmatter. Run it after topic
-changes and fix what it flags. See `docs/knowledge-base.md`.
+(skipped by the content loader), the metadata `src/content/topics-meta.json`, and
+`outputs/health-check-*.md` flagging broken `relatedTopics`, orphans, and missing
+frontmatter. **Run it after any topic change** — a topic is invisible to the app
+until it is in `topics-meta.json` — and fix what it flags. See
+`docs/knowledge-base.md`.
+
+Metadata (`lib/content.ts`, from that JSON) is client-safe; markdown bodies live in
+`lib/content-body.ts` and are **server-only** — importing them from a component puts
+the whole corpus in the browser bundle. Pages get a body via a server function.
 
 ## Roadmap context
 
@@ -53,6 +59,10 @@ retrieval, LLM function-calling, LLM-judge evals). See `docs/architecture.md`.
 
 ## Agent tools (Phase 4)
 
+- `lib/agent/tools/registry.ts` — the tools the tutor can call: `search_topics`,
+  `get_topic_content` (reads a topic's relevant passages — this is what lets the
+  agent answer from the library instead of from memory), `get_related_topics`,
+  `build_learning_path`. Server-only: it reads markdown bodies.
 - `lib/agent/tools/topic-tools.ts` — `getRelatedTopics`, `buildLearningPath` over
   the topic graph + ontology.
 - `lib/agent/quiz.ts` — deterministic MCQ generation (no randomness → SSR-safe).
@@ -62,15 +72,19 @@ retrieval, LLM function-calling, LLM-judge evals). See `docs/architecture.md`.
 
 ## New layers (Phase 3)
 
-- `lib/retrieval` — lexical passage retrieval; the pipeline trims large topic
-  bodies to the top-k relevant passages. Keep the `retrieve` contract stable so
-  embeddings can replace the internals later.
+- `lib/retrieval` — lexical passage retrieval, two scopes: `index.ts` within one
+  topic (the pipeline trims large bodies to the top-k passages) and `corpus.ts`
+  across the whole library (grounds the global chat bar, which has no slug).
+  Keep the `retrieve` / `searchCorpus` contracts stable so embeddings can replace
+  the internals later. `corpus.ts` is server-only — it reads markdown bodies.
 - `lib/observability/{tracer,cost}` — one structured JSON log line per request.
 - `evals/golden.json` + `src/routes/api/eval.ts` + `npm run eval` — retrieval
   grounding eval, no LLM key required.
 
 ## Verifying changes
 
-Run `node_modules/.bin/tsc --noEmit` (or `npx tsc`) for type checks — must pass
-clean. For prompt/pipeline/retrieval changes, also run `npm run eval` against a
-dev server. Manual answer-quality rubric lives in `EVALS.md`.
+`npm run typecheck` (must pass clean) and `npm test` (Vitest, offline, no API key)
+are the gates; `.github/workflows/ci.yml` runs both plus a knowledge-base sync
+check and the build. For prompt/pipeline/retrieval changes, also run
+`npm run eval` against a dev server. Manual answer-quality rubric lives in
+`EVALS.md`. See `.claude/rules/testing.md` for what is covered.

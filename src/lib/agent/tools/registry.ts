@@ -1,4 +1,6 @@
-import { searchTopics } from "~/lib/topics";
+import { searchTopics, getTopicBySlug } from "~/lib/topics";
+import { getTopicBody } from "~/lib/content-body";
+import { retrieve } from "~/lib/retrieval";
 import { getRelatedTopics, buildLearningPath } from "./topic-tools";
 
 // The tools the tutor can call during a conversation to navigate the topic graph
@@ -48,6 +50,22 @@ export const TOOLS: ToolDefinition[] = [
     },
   },
   {
+    name: "get_topic_content",
+    description:
+      "Read the actual course material for a topic. Returns the passages of that topic most relevant to `query`, so you can ground your answer in the library instead of answering from memory. Call this after search_topics or get_related_topics whenever you are explaining something.",
+    parameters: {
+      type: "object",
+      properties: {
+        slug: { type: "string", description: "The slug of an existing topic, e.g. 'kant'." },
+        query: {
+          type: "string",
+          description: "What you want to know about it — usually the learner's question.",
+        },
+      },
+      required: ["slug", "query"],
+    },
+  },
+  {
     name: "build_learning_path",
     description:
       "Build an ordered study path around a topic: foundational topics, the topic itself, then sensible next steps. Use when the user asks where to start or what to learn next.",
@@ -80,6 +98,21 @@ export function executeTool(name: string, args: Record<string, unknown>): ToolOu
       return {
         result: topics.map((t) => ({ slug: t.slug, name: t.name, tagline: t.tagline })),
         actions: topics.map((t) => ({ type: "topic", slug: t.slug, name: t.name })),
+      };
+    }
+    case "get_topic_content": {
+      const slug = String(args.slug ?? "");
+      const topic = getTopicBySlug(slug);
+      const body = topic ? getTopicBody(topic.slug) : undefined;
+      if (!topic || !body) {
+        return { result: { error: `No content for topic "${slug}"` }, actions: [] };
+      }
+      // Passages, not the whole file: a topic body can be several thousand
+      // characters and the model only needs the relevant part.
+      const passages = retrieve(body, String(args.query ?? ""), 3).map((c) => c.text);
+      return {
+        result: { slug: topic.slug, name: topic.name, passages },
+        actions: [{ type: "topic", slug: topic.slug, name: topic.name }],
       };
     }
     case "build_learning_path": {

@@ -4,8 +4,6 @@ name: Aristóteles
 tagline: Filosofía holística, causalidad y la búsqueda del bien
 category: Ancient Philosophy
 color: "#8B5CF6"
-resourceCount: 42
-learnerCount: 11200
 tags:
   - metafísica
   - ética

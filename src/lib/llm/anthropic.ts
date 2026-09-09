@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { buildSystemPrompt } from "~/lib/prompts/templates";
 import { trimHistory } from "~/lib/agent/conversation";
 import type { AskRequest } from "~/lib/agent/types";
+import { anthropicModel } from "./anthropic-client";
 
 export async function callAnthropic(
   apiKey: string,
@@ -12,7 +13,7 @@ export async function callAnthropic(
   const history = trimHistory(req.history);
 
   const stream = client.messages.stream({
-    model: "claude-sonnet-4-6",
+    model: anthropicModel(),
     max_tokens: 1024,
     system: buildSystemPrompt(req),
     messages: [

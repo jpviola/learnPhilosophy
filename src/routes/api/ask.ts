@@ -4,9 +4,10 @@ import { guardRequest, rateLimit, clientKey } from "~/lib/security/input-guard";
 import { startTrace } from "~/lib/observability/tracer";
 import { classifyIntent } from "~/lib/agent/router";
 import { dedupeActions, type TutorAction } from "~/lib/agent/tools/registry";
+import { resolveAskRequest } from "~/lib/agent/context";
 import { serverT } from "~/i18n/server";
-import { resolveLocale, DEFAULT_LOCALE } from "~/i18n/locale";
-import type { AskRequest } from "~/lib/agent/types";
+import { resolveLocale } from "~/i18n/locale";
+import type { AskPayload, AskRequest } from "~/lib/agent/types";
 
 function textStream(text: string): ReadableStream<Uint8Array> {
   const encoder = new TextEncoder();
@@ -71,25 +72,33 @@ export async function POST(event: APIEvent) {
     return json({ error: verdict.error }, verdict.status);
   }
 
-  const req = body as AskRequest;
-  req.locale = resolveLocale(req.locale);
-  const locale = req.locale ?? DEFAULT_LOCALE;
+  const payload = body as AskPayload;
+  const locale = resolveLocale(payload.locale);
 
   const trace = startTrace("ask");
-  const inputChars = inputCharCount(req);
 
   // Query understanding: greetings get an instant localized reply (no LLM call);
   // an explicit "open X" surfaces that topic as a navigation action.
-  const route = classifyIntent(req.question);
+  const route = classifyIntent(payload.question);
   if (route.intent === "greeting") {
     const reply = serverT(locale, "chat.greetingReply");
-    trace.end({ status: "ok", provider: "router", locale, inputChars, outputChars: reply.length });
+    trace.end({
+      status: "ok",
+      provider: "router",
+      locale,
+      inputChars: payload.question.length,
+      outputChars: reply.length,
+    });
     return new Response(textStream(reply), { headers: STREAM_HEADERS });
   }
   const routeActions: TutorAction[] =
     route.intent === "navigate" && route.topicSlug
       ? [{ type: "topic", slug: route.topicSlug, name: route.topicName }]
       : [];
+
+  // Grounding context comes from the topic library, keyed by the requested slug.
+  const req = resolveAskRequest(payload, locale);
+  const inputChars = inputCharCount(req);
 
   try {
     const { stream, provider, retrieved, actions } = await runAskPipeline(req);
@@ -107,7 +116,7 @@ export async function POST(event: APIEvent) {
             status: "ok",
             provider,
             retrieved,
-            locale: req.locale,
+            locale,
             level: req.level,
             mode: req.mode,
             inputChars,

@@ -1,9 +1,11 @@
-import OpenAI from "openai";
+import type OpenAI from "openai";
 import Anthropic from "@anthropic-ai/sdk";
 import { buildSystemPrompt } from "~/lib/prompts/templates";
 import { trimHistory } from "./conversation";
 import { TOOLS, executeTool, dedupeActions, type TutorAction } from "./tools/registry";
 import type { AskRequest } from "./types";
+import { createNebiusClient, nebiusModel } from "~/lib/llm/openai-client";
+import { anthropicModel } from "~/lib/llm/anthropic-client";
 
 // Tool-using ("agentic") tutor turn: the model may call topic-graph tools
 // (search/related/learning-path) across a few rounds, then produces the final
@@ -40,8 +42,8 @@ export async function runAgenticTurn(req: AskRequest): Promise<AgenticResult> {
 // ── OpenAI-compatible (Nebius) ───────────────────────────────
 
 async function runOpenAIAgentic(req: AskRequest, apiKey: string): Promise<AgenticResult> {
-  const client = new OpenAI({ baseURL: "https://api.tokenfactory.nebius.com/v1/", apiKey });
-  const model = process.env.NEBIUS_MODEL ?? "MiniMaxAI/MiniMax-M2.5-fast";
+  const client = createNebiusClient(apiKey);
+  const model = nebiusModel();
 
   const tools: OpenAI.Chat.Completions.ChatCompletionTool[] = TOOLS.map((t) => ({
     type: "function",
@@ -73,6 +75,18 @@ async function runOpenAIAgentic(req: AskRequest, apiKey: string): Promise<Agenti
 
     messages.push(msg as OpenAI.Chat.Completions.ChatCompletionMessageParam);
     for (const call of msg.tool_calls) {
+      // We only ever declare function tools, but the API type also allows
+      // "custom" calls — answer them so the tool_call/tool_result pairing stays
+      // valid instead of leaving the conversation malformed.
+      if (call.type !== "function") {
+        messages.push({
+          role: "tool",
+          tool_call_id: call.id,
+          content: JSON.stringify({ error: "Unsupported tool call type" }),
+        });
+        continue;
+      }
+
       let args: Record<string, unknown> = {};
       try {
         args = JSON.parse(call.function.arguments || "{}");
@@ -130,7 +144,7 @@ async function runAnthropicAgentic(req: AskRequest, apiKey: string): Promise<Age
 
   for (let round = 0; round < MAX_ROUNDS; round++) {
     const resp = await client.messages.create({
-      model: "claude-sonnet-4-6",
+      model: anthropicModel(),
       max_tokens: MAX_TOKENS,
       system,
       messages,
@@ -161,7 +175,7 @@ async function runAnthropicAgentic(req: AskRequest, apiKey: string): Promise<Age
     messages.push({ role: "user", content: toolResults as any });
   }
 
-  const stream = client.messages.stream({ model: "claude-sonnet-4-6", max_tokens: MAX_TOKENS, system, messages });
+  const stream = client.messages.stream({ model: anthropicModel(), max_tokens: MAX_TOKENS, system, messages });
   const bytes = new ReadableStream<Uint8Array>({
     async start(controller) {
       try {

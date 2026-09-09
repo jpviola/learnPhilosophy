@@ -1,11 +1,9 @@
 ---
 id: el-concepto-de-la-filosofia
-name: El Concepto de la Filosofía
-tagline: ¿Qué es la filosofía? Principales posiciones y debates
+name: ¿Qué es la Filosofía? Posiciones y Debates
+tagline: Positivismo, idealismo y realismo ante la pregunta por la filosofía
 category: Core Philosophy
 color: "#10B981"
-resourceCount: 18
-learnerCount: 6200
 tags:
   - concepto
   - definición

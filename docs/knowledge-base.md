@@ -38,7 +38,7 @@ compile agent, a self-maintained index, and a health check.
 
 ## `npm run knowledge` (deterministic, no LLM)
 
-Regenerates `src/content/topics/_index.md` and writes
+Regenerates `src/content/topics/_index.md`, `src/content/topics-meta.json`, and
 `outputs/health-check-<date>.md`. The health check flags:
 
 - **Broken backlinks** — `relatedTopics` pointing to a slug no topic provides.
@@ -51,8 +51,14 @@ Run it after every compile, and fix what it flags — this is what keeps the bas
 
 ## How it feeds the app
 
-Compiled topics are loaded by `src/lib/content.ts` (which skips `_`-prefixed files
-like `_index.md`), assembled in `src/lib/topics.ts`, typed into the knowledge graph
+Compiled topics are split in two on purpose. Their **metadata** is generated into
+`src/content/topics-meta.json` and read by `src/lib/content.ts`, which is safe to
+import from a component. Their **markdown bodies** stay in `src/lib/content-body.ts`
+(server-only, skips `_`-prefixed files like `_index.md`): the bodies are ~90% of the
+corpus weight and would otherwise ship to every visitor. If the JSON falls behind
+the `.md` files, `content-body.ts` prints what is missing at server startup.
+
+From there topics are assembled in `src/lib/topics.ts`, typed into the knowledge graph
 by `src/lib/ontology.ts`, organized by `src/lib/palace.ts`, and rendered into the
 landing graph, the topic pages, and the tutor's RAG context. So a well-compiled
 topic automatically becomes a graph node, an ontology entity, and grounding for the

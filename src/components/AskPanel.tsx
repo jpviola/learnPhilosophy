@@ -1,8 +1,6 @@
 import { createSignal, createMemo, Show, For, createEffect } from "solid-js";
 import clsx from "clsx";
 import type { Topic } from "~/lib/topics";
-import { getContentBySlug } from "~/lib/content";
-import { buildOntologyPromptContext } from "~/lib/ontology";
 import { useI18n } from "~/i18n";
 import { useAsk, type AskContext } from "~/lib/useAsk";
 import { mode, recordTopicView } from "~/lib/learner";
@@ -62,14 +60,7 @@ export function AskPanel(props: AskPanelProps) {
   const [feedback, setFeedback] = createSignal<"up" | "down" | null>(null);
   let textareaRef: HTMLTextAreaElement | undefined;
 
-  const context = (): AskContext => ({
-    topicName: props.topic.name,
-    topicDescription: props.topic.description,
-    topicCategory: props.topic.category,
-    topicBody: getContentBySlug(props.topic.slug)?.body,
-    ontologyContext: buildOntologyPromptContext(props.topic),
-    resourceTitles: props.topic.resources.map((r) => r.title),
-  });
+  const context = (): AskContext => ({ slug: props.topic.slug });
 
   const ask = useAsk({ context, locale, mode });
 
@@ -299,7 +290,7 @@ export function AskPanel(props: AskPanelProps) {
                     <span class="text-xs text-brand-muted">{t("tutor.helpful")}</span>
                     <button
                       type="button"
-                      aria-label="👍"
+                      aria-label={t("a11y.feedbackUp")}
                       onClick={() => setFeedback("up")}
                       class="text-sm hover:scale-110 transition-transform"
                     >
@@ -307,7 +298,7 @@ export function AskPanel(props: AskPanelProps) {
                     </button>
                     <button
                       type="button"
-                      aria-label="👎"
+                      aria-label={t("a11y.feedbackDown")}
                       onClick={() => setFeedback("down")}
                       class="text-sm hover:scale-110 transition-transform"
                     >

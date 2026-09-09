@@ -4,8 +4,6 @@ name: Platón
 tagline: Teoría de las Formas y la búsqueda de la verdad eterna
 category: Ancient Philosophy
 color: "#6366F1"
-resourceCount: 36
-learnerCount: 9800
 tags:
   - metafísica
   - teoría de las formas

@@ -8,7 +8,7 @@ import {
   createResource,
 } from "solid-js";
 import { isServer } from "solid-js/web";
-import { useParams, A } from "@solidjs/router";
+import { useParams, A, cache, createAsync } from "@solidjs/router";
 import { clientOnly } from "@solidjs/start";
 import clsx from "clsx";
 import { Container } from "~/components/Container";
@@ -17,11 +17,12 @@ import { TopicChip, ChipRow } from "~/components/TopicChip";
 import { TopicCard } from "~/components/TopicCard";
 import { Button } from "~/components/Button";
 import { getTopicBySlug, ALL_TOPICS, type Resource } from "~/lib/topics";
-import { getContentBySlug } from "~/lib/content";
+import { getMetaBySlug } from "~/lib/content";
 import { AskPanel } from "~/components/AskPanel";
 import { LearningPath } from "~/components/LearningPath";
 import { Quiz } from "~/components/Quiz";
 import { renderMarkdown } from "~/lib/markdown";
+import { Seo } from "~/components/Seo";
 import { useI18n } from "~/i18n";
 
 // Client-only: canvas doesn't render on the server to avoid hydration issues
@@ -29,15 +30,17 @@ const GraphPanel = clientOnly(() =>
   import("~/components/GraphPanel").then((m) => ({ default: m.GraphPanel }))
 );
 
+// The markdown bodies stay on the server (they are ~90% of the corpus weight);
+// the page asks for the one it renders. Inlined during SSR, an RPC on client
+// navigation. The dynamic import keeps content-body out of the client graph.
+const topicBody = cache(async (slug: string) => {
+  "use server";
+  const { getTopicBody } = await import("~/lib/content-body");
+  return getTopicBody(slug) ?? "";
+}, "topic-body");
+
 // ── Resource type helpers ────────────────────────────────
 
-const TYPE_LABELS: Record<Resource["type"], string> = {
-  book: "Book",
-  article: "Article",
-  video: "Video",
-  course: "Course",
-  paper: "Paper",
-};
 
 const TYPE_ICONS: Record<Resource["type"], string> = {
   book: "📖",
@@ -56,8 +59,9 @@ const DIFFICULTY_COLORS: Record<Resource["difficulty"], string> = {
 // ── Sub-components ───────────────────────────────────────
 
 function ResourceCard(props: { resource: Resource; index: number }) {
-  const { resource: r } = props;
   const { t } = useI18n();
+  // Read props lazily — destructuring a reactive prop breaks reactivity.
+  const r = () => props.resource;
   return (
     <div
       class={clsx(
@@ -75,7 +79,7 @@ function ResourceCard(props: { resource: Resource; index: number }) {
         class="w-10 h-10 rounded-lg bg-brand-chip border border-brand-border flex items-center justify-center flex-shrink-0 text-lg"
         aria-hidden="true"
       >
-        {TYPE_ICONS[r.type]}
+        {TYPE_ICONS[r().type]}
       </div>
 
       {/* Content */}
@@ -83,28 +87,28 @@ function ResourceCard(props: { resource: Resource; index: number }) {
         <div class="flex items-start justify-between gap-2 flex-wrap">
           <div>
             <p class="text-sm font-semibold text-brand-text leading-tight">
-              {r.title}
+              {r().title}
             </p>
-            <Show when={r.author}>
-              <p class="text-xs text-brand-muted mt-0.5">by {r.author}</p>
+            <Show when={r().author}>
+              <p class="text-xs text-brand-muted mt-0.5">by {r().author}</p>
             </Show>
           </div>
           <div class="flex items-center gap-1.5 flex-shrink-0">
             <span
               class={clsx(
                 "text-xs font-medium px-2 py-0.5 rounded-pill border",
-                DIFFICULTY_COLORS[r.difficulty]
+                DIFFICULTY_COLORS[r().difficulty]
               )}
             >
-              {t(`common.${r.difficulty}`)}
+              {t(`common.${r().difficulty}`)}
             </span>
             <span class="text-xs text-brand-muted border border-brand-border px-2 py-0.5 rounded-pill bg-brand-chip">
-              {TYPE_LABELS[r.type]}
+              {t(`resourceType.${r().type}`)}
             </span>
           </div>
         </div>
         <p class="text-sm text-brand-muted mt-2 leading-relaxed">
-          {r.description}
+          {r().description}
         </p>
       </div>
     </div>
@@ -115,6 +119,12 @@ function NotFound(props: { slug: string }) {
   const { t } = useI18n();
   return (
     <main class="min-h-screen flex items-center justify-center">
+      <Seo
+        title={t("topic.notFoundTitle")}
+        description={t("topic.notFoundBody", { slug: props.slug })}
+        path={`/topic/${props.slug}`}
+        noindex
+      />
       <Container width="narrow" class="text-center py-24">
         <div class="text-5xl mb-6" aria-hidden="true">🔍</div>
         <h1 class="text-2xl font-bold text-brand-text mb-3">
@@ -151,13 +161,14 @@ export default function TopicPage() {
   const [showOriginal, setShowOriginal] = createSignal(false);
 
   const topic = createMemo(() => getTopicBySlug(params.slug));
-  const mdContent = createMemo(() => getContentBySlug(params.slug));
+  const meta = createMemo(() => getMetaBySlug(params.slug));
+  const sourceBody = createAsync(() => topicBody(params.slug));
 
   // Hybrid i18n: when the body's source language differs from the UI locale,
   // fetch an on-demand (cached) AI translation. Falls back to the original.
   const needsTranslation = createMemo(() => {
-    const c = mdContent();
-    return !!c && c.body.length > 0 && c.meta.lang !== locale();
+    const m = meta();
+    return !!m && !!sourceBody() && m.lang !== locale();
   });
 
   const [translation] = createResource(
@@ -177,11 +188,11 @@ export default function TopicPage() {
   );
 
   const displayBody = () => {
-    const c = mdContent();
-    if (!c) return undefined;
-    if (showOriginal() || !needsTranslation()) return c.body;
+    const body = sourceBody();
+    if (!body) return undefined;
+    if (showOriginal() || !needsTranslation()) return body;
     const tr = translation();
-    return tr?.translated ? tr.body : c.body;
+    return tr?.translated ? tr.body : body;
   };
   const isTranslating = () =>
     needsTranslation() && !showOriginal() && translation.loading;
@@ -190,9 +201,7 @@ export default function TopicPage() {
 
   createEffect(() => {
     const current = topic();
-    document.title = current
-      ? `${current.name} — LearnPhilosophy`
-      : t("topic.docNotFound");
+    if (!current) document.title = t("topic.docNotFound");
   });
 
   const relatedTopics = createMemo(() =>
@@ -209,6 +218,11 @@ export default function TopicPage() {
       <Show when={topic()} fallback={<NotFound slug={params.slug} />}>
         {(tp) => (
           <>
+            <Seo
+              title={tp().name}
+              description={tp().description || tp().tagline}
+              path={`/topic/${tp().slug}`}
+            />
             <main>
               {/* ── Topic Hero ──────────────────────────────────── */}
               <section
@@ -258,7 +272,7 @@ export default function TopicPage() {
                       </p>
 
                       {/* Markdown body if .md file exists, else plain description */}
-                      <Show when={mdContent()?.body} fallback={
+                      <Show when={sourceBody()} fallback={
                         <p class="text-brand-muted leading-relaxed mb-6 max-w-2xl">
                           {tp().description}
                         </p>

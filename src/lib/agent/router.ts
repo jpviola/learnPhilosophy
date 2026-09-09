@@ -33,7 +33,13 @@ function normalizeWord(w: string): string {
 
 /** Strips a leading navigation phrase so the remainder can be matched to a topic. */
 function navTarget(question: string): string {
-  return question.replace(NAV_RE, " ").replace(/\b(el|la|los|las|the|le|il)\b/gi, " ").trim();
+  return question
+    .replace(NAV_RE, " ")
+    // "llevame a Kant" leaves a dangling preposition; topic search matches the
+    // whole remainder as one string, so "a Kant" would find nothing.
+    .replace(/^\s*(a|al|hacia|à|au|to|para)\b/i, " ")
+    .replace(/\b(el|la|los|las|the|le|il)\b/gi, " ")
+    .trim();
 }
 
 export function classifyIntent(question: string): RouteResult {

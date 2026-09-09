@@ -8,15 +8,27 @@ const en: Messages = {
     intermediate: "intermediate",
     advanced: "advanced",
   },
+  a11y: {
+    skipToContent: "Skip to content",
+    feedbackUp: "Helpful answer",
+    feedbackDown: "Unhelpful answer",
+  },
+  resourceType: {
+    book: "Book",
+    article: "Article",
+    video: "Video",
+    course: "Course",
+    paper: "Paper",
+  },
   header: {
     explore: "← Explore",
-    signIn: "Sign in",
     homeAria: "LearnPhilosophy home",
     languageAria: "Change language",
   },
   home: {
     title: "I want to learn",
     docTitle: "LearnPhilosophy — I want to learn",
+    seoDescription: "Explore philosophy as a map of connected ideas: 57 topics, from the Stoics to medieval logic, with an AI tutor that answers from the material itself.",
     searchPlaceholder: "type a topic…",
     searchAria: "Search philosophy topics",
     clickToExplore: "click to explore",

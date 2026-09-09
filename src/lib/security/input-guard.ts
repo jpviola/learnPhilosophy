@@ -1,19 +1,27 @@
 import {
   LEARNER_LEVELS,
   TUTOR_MODES,
-  type AskRequest,
+  type AskPayload,
   type ChatMessage,
 } from "~/lib/agent/types";
 
 // ── Limits ───────────────────────────────────────────────────
+// The prompt's grounding context is resolved server-side from `slug`, so the
+// only client-supplied free text left to bound is the question, the history,
+// and the learner's own summary of what they've studied.
 export const LIMITS = {
   question: 2000,
-  topicBody: 60000,
-  ontologyContext: 20000,
-  resourceTitles: 50,
+  slug: 128,
   history: 6,
+  historyMessage: 4000,
   learnerContext: 2000,
 };
+
+const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
+
+// The client only ever needs to send the turns the tutor will actually read
+// (see MAX_HISTORY); anything beyond this is a payload-inflation attempt.
+const MAX_HISTORY_ENTRIES = 40;
 
 export interface GuardResult {
   ok: boolean;
@@ -26,7 +34,7 @@ export function guardRequest(body: unknown): GuardResult {
   if (typeof body !== "object" || body === null) {
     return { ok: false, status: 400, error: "Invalid request body" };
   }
-  const req = body as Partial<AskRequest>;
+  const req = body as Partial<AskPayload>;
 
   if (typeof req.question !== "string" || !req.question.trim()) {
     return { ok: false, status: 400, error: "question is required" };
@@ -38,14 +46,24 @@ export function guardRequest(body: unknown): GuardResult {
       error: `question too long (max ${LIMITS.question} characters)`,
     };
   }
-  if (req.topicBody && req.topicBody.length > LIMITS.topicBody) {
-    return { ok: false, status: 413, error: "topicBody too large" };
-  }
   if (
-    req.history &&
-    (!Array.isArray(req.history) || !req.history.every(isValidMessage))
+    req.slug !== undefined &&
+    (typeof req.slug !== "string" ||
+      req.slug.length > LIMITS.slug ||
+      !SLUG_RE.test(req.slug))
   ) {
-    return { ok: false, status: 400, error: "history is malformed" };
+    return { ok: false, status: 400, error: "invalid slug" };
+  }
+  if (req.history !== undefined) {
+    if (!Array.isArray(req.history) || !req.history.every(isValidMessage)) {
+      return { ok: false, status: 400, error: "history is malformed" };
+    }
+    if (req.history.length > MAX_HISTORY_ENTRIES) {
+      return { ok: false, status: 413, error: "history too long" };
+    }
+    if (req.history.some((m) => m.content.length > LIMITS.historyMessage)) {
+      return { ok: false, status: 413, error: "history message too long" };
+    }
   }
   if (req.level && !LEARNER_LEVELS.includes(req.level)) {
     return { ok: false, status: 400, error: "invalid level" };

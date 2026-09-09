@@ -1,7 +1,8 @@
-import OpenAI from "openai";
+import type OpenAI from "openai";
 import { buildSystemPrompt } from "~/lib/prompts/templates";
 import { trimHistory } from "~/lib/agent/conversation";
 import type { AskRequest } from "~/lib/agent/types";
+import { createNebiusClient, nebiusModel } from "./openai-client";
 
 // Nebius Token Factory (OpenAI-compatible). Open-source models (DeepSeek, Llama,
 // Qwen, MiniMax…) — significantly cheaper than frontier models for educational
@@ -16,12 +17,8 @@ export async function callNebius(
   apiKey: string,
   req: AskRequest
 ): Promise<ReadableStream<Uint8Array>> {
-  const client = new OpenAI({
-    baseURL: "https://api.tokenfactory.nebius.com/v1/",
-    apiKey,
-  });
-
-  const model = process.env.NEBIUS_MODEL ?? DEFAULT_MODEL;
+  const client = createNebiusClient(apiKey);
+  const model = nebiusModel();
   const encoder = new TextEncoder();
   const history = trimHistory(req.history);
 

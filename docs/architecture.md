@@ -8,11 +8,13 @@ mapped to the 9-layer production-AI reference.
 
 ```
 Client (AskPanel / GlobalChatBar via useAsk)
-  │  POST /api/ask  { question, topic*, history, locale, level, mode, learnerContext }
+  │  POST /api/ask  { question, slug?, history, locale, level, mode, learnerContext, tools? }
   ▼
 routes/api/ask.ts          thin handler
   ├─ security/input-guard   rate limit · length caps · enum + shape validation
   ├─ observability/tracer    start trace (latency, provider, tokens, cost)
+  ├─ agent/router            greeting → instant reply · "open X" → navigation action
+  ├─ agent/context           slug → topic body + ontology + resource titles
   ▼
 lib/agent/pipeline.ts       orchestration
   ├─ lib/retrieval           pick top-k passages from the topic body (if large)
@@ -23,6 +25,19 @@ lib/agent/pipeline.ts       orchestration
   streamed text/plain  ──► counted for cost ──► trace.end()
 ```
 
+The client sends a `slug`, never the knowledge base itself: `agent/context.ts`
+looks the topic up in the library and builds the body, ontology map, and resource
+titles server-side. **With no slug** — the global chat bar — it instead searches
+the whole library (`lib/retrieval/corpus.ts`) for the passages most relevant to
+the question, so an untethered chat is still grounded in the knowledge base
+rather than in whatever the model remembers. Without that rule the endpoint is a general-purpose LLM proxy
+and anything a caller writes becomes the tutor's "primary source". It copies
+payload fields explicitly rather than spreading the parsed JSON, so an invented
+`topicBody` can't ride along into the prompt. The one piece of client-supplied
+free text left is `learnerContext` — the learner's own summary of what they've
+studied, capped and clearly framed in the prompt as personalization, not source
+material.
+
 ## Layers → 9-layer reference
 
 | Reference layer | Here | Status |
@@ -31,7 +46,7 @@ lib/agent/pipeline.ts       orchestration
 | Retrieval | `lib/retrieval` — lexical TF-IDF, or semantic embeddings when configured | done |
 | Prompt management | `lib/prompts/templates` | done |
 | Hallucination control | grounding via topic body + ontology; traceability instruction | partial |
-| Security | `lib/security/{input-guard,output-filter}` | done |
+| Security | `lib/security/{input-guard,output-filter}` + server-resolved grounding (`agent/context`) | done |
 | Evaluation | `evals/golden.json` + `/api/eval` (grounding + `?mode=live` LLM-judge) | done |
 | Monitoring | `lib/observability/tracer` (structured JSON logs) | done |
 | Cost | `lib/observability/cost` (token + USD estimate) | done |
@@ -49,7 +64,9 @@ and a `Quiz` (instant feedback, score).
 
 When a chat turn sets `tools: true` (the global chat bar does), the pipeline runs
 the **agentic loop** (`lib/agent/agentic.ts`): the model may call `search_topics`,
-`get_related_topics`, and `build_learning_path` (`lib/agent/tools/registry.ts`)
+`get_topic_content` (reads the passages of a topic, so it can answer *from* the
+library rather than name it), `get_related_topics`, and `build_learning_path`
+(`lib/agent/tools/registry.ts`)
 across up to a few rounds, then streams its final answer. Tool calls also produce
 `actions` (topics + a learning path) returned to the client in the
 `X-Tutor-Actions` header, which the chat bar renders as clickable links and a path.
@@ -67,9 +84,18 @@ question shown to the model.
 
 ## Retrieval
 
-`lib/retrieval/index.ts` chunks a topic's markdown into ~600-char passages and
-ranks them against the question. By default it uses lexical TF-IDF cosine (IDF
-within the document) plus a phrase boost. When `NEBIUS_EMBED_MODEL` is set,
+There are two scopes. **Within a topic**, `lib/retrieval/index.ts` chunks the
+markdown into ~600-char passages and ranks them against the question.
+**Across topics**, `lib/retrieval/corpus.ts` indexes every passage in the library
+once per process and ranks them with IDF computed over the whole corpus, capping
+how many passages any single topic contributes so one long article can't crowd
+out the rest. Both share `scoreDocuments`: lexical TF-IDF cosine plus a phrase
+boost. Cross-topic results are labelled with their topic (`[Kant]`) so the tutor
+can attribute claims and name topics the learner can open.
+
+Known limitation: being lexical, a question phrased with words the corpus uses
+differently retrieves poorly (asking about Plato's "Ideas" ranks passages that
+merely use the word "ideas"). That is the case embeddings would fix. When `NEBIUS_EMBED_MODEL` is set,
 `retrieveContextAsync` ranks by embedding cosine similarity instead
 (`lib/retrieval/embeddings.ts`, cached per chunk), falling back to lexical on any
 error. The pipeline only retrieves when the body exceeds `RETRIEVAL_THRESHOLD`

@@ -1,11 +1,10 @@
 import type { APIEvent } from "@solidjs/start/server";
 import golden from "../../../evals/golden.json";
-import { getContentBySlug } from "~/lib/content";
-import { getTopicBySlug } from "~/lib/topics";
+import { getTopicBody } from "~/lib/content-body";
 import { retrieveContext } from "~/lib/retrieval";
 import { runAskPipeline } from "~/lib/agent/pipeline";
+import { resolveAskRequest } from "~/lib/agent/context";
 import { judgeAnswer } from "~/lib/evals/judge";
-import type { AskRequest } from "~/lib/agent/types";
 
 // Eval endpoint. Default mode is offline retrieval-grounding (no LLM key, CI-safe):
 // it checks the retrieval layer surfaces the expected key terms. ?mode=live runs
@@ -33,17 +32,8 @@ async function readStream(stream: ReadableStream<Uint8Array>): Promise<string> {
 async function runLiveEval(items: GoldenItem[], threshold: number) {
   const results = [];
   for (const item of items) {
-    const topic = getTopicBySlug(item.slug);
-    const content = getContentBySlug(item.slug);
-    const req: AskRequest = {
-      question: item.question,
-      topicName: topic?.name ?? item.slug,
-      topicDescription: topic?.description ?? topic?.tagline ?? "",
-      topicCategory: topic?.category ?? "",
-      topicBody: content?.body,
-      resourceTitles: [],
-      locale: "es",
-    };
+    // Same resolution path as /api/ask, so the eval grades the real context.
+    const req = resolveAskRequest({ question: item.question, slug: item.slug }, "es");
     const { stream } = await runAskPipeline(req);
     const answer = await readStream(stream);
     const judgment = await judgeAnswer(item.question, answer, item.expect);
@@ -99,7 +89,7 @@ export async function GET(event: APIEvent) {
   }
 
   const results = items.map((item) => {
-    const body = getContentBySlug(item.slug)?.body;
+    const body = getTopicBody(item.slug);
     if (!body) {
       return { ...item, score: 0, missing: item.expect, skipped: true };
     }

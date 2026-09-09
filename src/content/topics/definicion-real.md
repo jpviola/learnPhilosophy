@@ -4,8 +4,6 @@ name: Definición Real
 tagline: Descripción precisa de la esencia o naturaleza de algo
 category: Core Philosophy
 color: "#F97316"
-resourceCount: 10
-learnerCount: 2600
 tags:
   - definición
   - esencia

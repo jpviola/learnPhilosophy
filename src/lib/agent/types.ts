@@ -17,15 +17,15 @@ export const LEARNER_LEVELS: LearnerLevel[] = [
 export type TutorMode = "explain" | "socratic";
 export const TUTOR_MODES: TutorMode[] = ["explain", "socratic"];
 
-/** A single QA request as received from the client and consumed by the pipeline. */
-export interface AskRequest {
+/**
+ * What the browser sends to /api/ask. Deliberately minimal: the prompt context
+ * (topic body, ontology, resources) is resolved server-side from `slug` — a
+ * client must never be able to dictate the tutor's knowledge base.
+ */
+export interface AskPayload {
   question: string;
-  topicName: string;
-  topicDescription: string;
-  topicCategory: string;
-  topicBody?: string;
-  ontologyContext?: string;
-  resourceTitles: string[];
+  /** Topic the learner is asking from. Omitted by the global chat bar. */
+  slug?: string;
   history?: ChatMessage[];
   /** Language the tutor must answer in. Defaults to the project default locale. */
   locale?: Locale;
@@ -33,8 +33,27 @@ export interface AskRequest {
   level?: LearnerLevel;
   /** Teaching style. Defaults to "explain". */
   mode?: TutorMode;
-  /** Short summary of the learner's history, injected to personalize answers. */
+  /** Short summary of the learner's own history, used to personalize answers. */
   learnerContext?: string;
   /** Enable tool use (topic navigation + learning paths) for this turn. */
   tools?: boolean;
 }
+
+/** The topic context the server looks up for a turn. Never client-supplied. */
+export interface TutorContext {
+  topicName: string;
+  topicDescription: string;
+  topicCategory: string;
+  topicBody?: string;
+  ontologyContext?: string;
+  resourceTitles: string[];
+  /**
+   * True when `topicBody` already holds selected passages (cross-topic
+   * grounding) rather than a whole topic, so the pipeline skips its own
+   * retrieval step instead of trimming an already-trimmed context.
+   */
+  bodyIsPassages?: boolean;
+}
+
+/** A resolved turn: the validated payload plus its server-resolved context. */
+export interface AskRequest extends AskPayload, TutorContext {}

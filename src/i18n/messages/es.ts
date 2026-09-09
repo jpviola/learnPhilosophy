@@ -7,15 +7,27 @@ const es = {
     intermediate: "intermedio",
     advanced: "avanzado",
   },
+  a11y: {
+    skipToContent: "Saltar al contenido",
+    feedbackUp: "Respuesta útil",
+    feedbackDown: "Respuesta poco útil",
+  },
+  resourceType: {
+    book: "Libro",
+    article: "Artículo",
+    video: "Video",
+    course: "Curso",
+    paper: "Paper",
+  },
   header: {
     explore: "← Explorar",
-    signIn: "Entrar",
     homeAria: "Inicio de LearnPhilosophy",
     languageAria: "Cambiar idioma",
   },
   home: {
     title: "Quiero aprender",
     docTitle: "LearnPhilosophy — Quiero aprender",
+    seoDescription: "Explorá la filosofía como un mapa de ideas conectadas: 57 temas, desde los estoicos hasta la lógica medieval, con un tutor de IA que responde apoyado en el material.",
     searchPlaceholder: "escribí un tema…",
     searchAria: "Buscar temas de filosofía",
     clickToExplore: "clic para explorar",

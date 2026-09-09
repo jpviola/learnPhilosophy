@@ -4,8 +4,6 @@ name: Topic Name
 tagline: One-line description of what this topic is about
 category: Ancient Philosophy | Core Philosophy | Modern Philosophy | Applied Philosophy
 color: "#2DD4BF"
-resourceCount: 0
-learnerCount: 0
 tags:
   - tag1
   - tag2
