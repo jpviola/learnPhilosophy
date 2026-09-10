@@ -8,7 +8,7 @@ import {
   createResource,
 } from "solid-js";
 import { isServer } from "solid-js/web";
-import { useParams, A, cache, createAsync } from "@solidjs/router";
+import { useParams, A, query, createAsync } from "@solidjs/router";
 import { clientOnly } from "@solidjs/start";
 import clsx from "clsx";
 import { Container } from "~/components/Container";
@@ -33,7 +33,7 @@ const GraphPanel = clientOnly(() =>
 // The markdown bodies stay on the server (they are ~90% of the corpus weight);
 // the page asks for the one it renders. Inlined during SSR, an RPC on client
 // navigation. The dynamic import keeps content-body out of the client graph.
-const topicBody = cache(async (slug: string) => {
+const topicBody = query(async (slug: string) => {
   "use server";
   const { getTopicBody } = await import("~/lib/content-body");
   return getTopicBody(slug) ?? "";

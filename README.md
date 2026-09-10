@@ -8,7 +8,7 @@ ontology.
 
 ## Stack
 
-- **Framework:** SolidJS + SolidStart (Vinxi), SSR enabled.
+- **Framework:** SolidJS + SolidStart v2 (Vite + Nitro), SSR enabled. Node 24+.
 - **Styling:** Tailwind CSS.
 - **Graph:** Canvas force simulation (`src/lib/graph/sim.ts`).
 - **LLM backends:** Groq (OpenAI-compatible, default), Anthropic Claude as the
@@ -26,9 +26,12 @@ npm run dev            # http://localhost:3000
 Build and run production:
 
 ```bash
-npm run build
-npm run start
+npm run build        # Vite + Nitro → .output/
+npm start            # node .output/server/index.mjs
 ```
+
+The production server does not read `.env` — that is a dev-server convenience.
+Supply the provider keys as real environment variables on the host.
 
 ## Environment
 

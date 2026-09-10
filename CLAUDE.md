@@ -1,14 +1,17 @@
 # LearnPhilosophy — guidance for AI agents
 
-An AI philosophy tutor built on SolidJS + SolidStart (Vinxi, SSR), Tailwind, and a
+An AI philosophy tutor built on SolidJS + SolidStart v2 (Vite + Nitro, SSR), Tailwind, and a
 canvas knowledge graph. The goal is to teach philosophy to people who know
 nothing about philosophy *or* AI — favor clarity and friendliness over jargon.
 
 ## How to run
 
 - `npm run dev` — dev server at http://localhost:3000
-- `npm run build` / `npm run start` — production
-- Needs at least one LLM provider key in `.env` (see `.env.example`).
+- `npm run build` (Vite + Nitro → `.output/`) then `npm start` — production
+- Needs at least one LLM provider key. `.env` is read by the **dev server only**;
+  in production they must be real environment variables (see `.env.example`).
+- Framework config lives in `vite.config.ts` (SolidStart v2 dropped
+  `app.config.ts` and vinxi).
 
 ## Architecture
 
