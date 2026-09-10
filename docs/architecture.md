@@ -157,3 +157,31 @@ provider (the checkout URLs are already read from
 `VITE_CHECKOUT_URL_ARS`/`_USD`), and a server-side entitlement lookup to replace
 the client-supplied tier in `routes/api/ask.ts`. Until then the UI says the
 payment isn't live instead of pretending to take money.
+
+### Accounts and server-side entitlement
+
+The plan is resolved by `lib/billing/entitlement.ts` from the request's session,
+not from the request body. One query joins `neon_auth.session` → `neon_auth.user`
+→ `subscriptions`, so a browser can no longer claim `"plus"`: the payload field
+is still accepted by the guard and then ignored. Verified end to end — an
+anonymous caller sending `tier: "plus"` is answered by Groq as free; the same
+question with a subscriber's session cookie is answered by Claude.
+
+A subscription entitles its owner only while `status = 'active'` *and* the paid
+period hasn't lapsed (`isEntitled`). That covers both directions: cancelling
+mid-month keeps access until the period ends, and a stale "active" row whose
+period passed does not keep giving away Claude.
+
+Usage is metered in `usage_counters` for signed-in users — durable across
+restarts and instances, incremented with an atomic upsert so two concurrent
+requests can't both spend the last unit. Anonymous visitors keep the in-memory
+counter, which resets on deploy; that is the best available without an identity.
+
+If `DATABASE_URL` is unset the app still runs: everyone is free, and metering
+falls back to memory. A database outage degrades the same way rather than taking
+the tutor down.
+
+Schema lives in the Neon project `learnphilosophy` (`subscriptions`,
+`payment_events`, `usage_counters`). `payment_events` has a unique
+`(provider, event_id)` index so webhook replays are idempotent — providers retry,
+and a retry must not extend a subscription twice.

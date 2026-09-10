@@ -10,6 +10,7 @@ export interface TraceFields {
   level?: string;
   mode?: string;
   tier?: string;
+  signedIn?: boolean;
   retrieved?: boolean;
   inputChars?: number;
   outputChars?: number;

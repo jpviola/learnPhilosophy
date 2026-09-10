@@ -3,8 +3,8 @@ import { getMetaBySlug } from "~/lib/content";
 import { getTopicBody } from "~/lib/content-body";
 import { translateBody } from "~/lib/translate";
 import { rateLimit, clientKey } from "~/lib/security/input-guard";
-import { DEFAULT_TIER, isTier } from "~/lib/billing/tiers";
-import { consumeQuota } from "~/lib/billing/quota";
+import { consumeQuotaFor } from "~/lib/billing/quota";
+import { resolveIdentity } from "~/lib/billing/entitlement";
 import { resolveLocale, SUPPORTED_LOCALES } from "~/i18n/locale";
 
 function json(body: unknown, status = 200) {
@@ -40,10 +40,13 @@ export async function POST(event: APIEvent) {
   }
 
   // Each translation is a full-document model call, so it is metered per plan.
-  const tier = isTier(payload.tier) ? payload.tier : DEFAULT_TIER;
-  const quota = consumeQuota(clientKey(event.request), tier, "translations");
+  const identity = await resolveIdentity(event.request, clientKey(event.request));
+  const quota = await consumeQuotaFor(identity, identity.tier, "translations");
   if (!quota.ok) {
-    return json({ error: "translation quota reached", reason: "quota", tier, limit: quota.limit }, 429);
+    return json(
+      { error: "translation quota reached", reason: "quota", tier: identity.tier, limit: quota.limit },
+      429
+    );
   }
 
   const result = await translateBody(locale, body);

@@ -8,8 +8,8 @@ import { resolveAskRequest } from "~/lib/agent/context";
 import { serverT } from "~/i18n/server";
 import { resolveLocale } from "~/i18n/locale";
 import type { AskPayload, AskRequest } from "~/lib/agent/types";
-import { DEFAULT_TIER } from "~/lib/billing/tiers";
-import { consumeQuota } from "~/lib/billing/quota";
+import { consumeQuotaFor } from "~/lib/billing/quota";
+import { resolveIdentity } from "~/lib/billing/entitlement";
 
 function textStream(text: string): ReadableStream<Uint8Array> {
   const encoder = new TextEncoder();
@@ -76,9 +76,12 @@ export async function POST(event: APIEvent) {
 
   const payload = body as AskPayload;
   const locale = resolveLocale(payload.locale);
-  // Advisory: with no accounts, the tier is whatever the client claims. The
-  // quota below is the part that actually holds. See lib/billing/tiers.ts.
-  const tier = payload.tier ?? DEFAULT_TIER;
+
+  // The plan comes from the session and the subscription row — never from the
+  // request body. `payload.tier` is accepted by the guard and then ignored, so
+  // an older client sending it changes nothing.
+  const identity = await resolveIdentity(event.request, clientKey(event.request));
+  const tier = identity.tier;
 
   const trace = startTrace("ask");
 
@@ -103,7 +106,7 @@ export async function POST(event: APIEvent) {
 
   // Daily quota. Greetings above are answered without a model call, so they
   // don't spend one; this is the first point where a question costs money.
-  const quota = consumeQuota(clientKey(event.request), tier, "questions");
+  const quota = await consumeQuotaFor(identity, tier, "questions");
   if (!quota.ok) {
     trace.end({ status: "ok", provider: "quota", locale, inputChars: payload.question.length, outputChars: 0 });
     return json(
@@ -119,7 +122,7 @@ export async function POST(event: APIEvent) {
   }
 
   // Grounding context comes from the topic library, keyed by the requested slug.
-  const req = resolveAskRequest(payload, locale);
+  const req = resolveAskRequest(payload, locale, tier);
   const inputChars = inputCharCount(req);
 
   try {
@@ -142,6 +145,7 @@ export async function POST(event: APIEvent) {
             level: req.level,
             mode: req.mode,
             tier,
+            signedIn: Boolean(identity.userId),
             inputChars,
             outputChars,
           });

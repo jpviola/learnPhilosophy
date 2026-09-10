@@ -5,6 +5,7 @@ import { searchCorpus, formatPassages } from "~/lib/retrieval/corpus";
 import { serverT } from "~/i18n/server";
 import type { Locale } from "~/i18n/locale";
 import type { AskPayload, AskRequest, TutorContext } from "./types";
+import type { Tier } from "~/lib/billing/tiers";
 
 // Resolves the grounding context for a turn from the topic library. This runs
 // server-side only: the browser sends a slug, never the knowledge base itself,
@@ -59,7 +60,9 @@ export function resolveTutorContext(
  */
 export function resolveAskRequest(
   payload: AskPayload,
-  locale: Locale
+  locale: Locale,
+  /** Plan resolved server-side. Overrides anything the payload claimed. */
+  tier: Tier = payload.tier ?? "free"
 ): AskRequest {
   return {
     question: payload.question,
@@ -69,7 +72,7 @@ export function resolveAskRequest(
     mode: payload.mode,
     learnerContext: payload.learnerContext,
     tools: payload.tools,
-    tier: payload.tier,
+    tier,
     locale,
     ...resolveTutorContext(payload.slug, locale, payload.question),
   };

@@ -1,9 +1,12 @@
 import { limitsFor, type Tier } from "./tiers";
+import { sql, databaseConfigured } from "~/lib/db";
 
-// Daily usage counters, per client key. Process-local like the rate limiter —
-// adequate for a single node, but a multi-instance deployment needs a shared
-// store (KV/Redis), and a real account system should key on the user id rather
-// than the IP.
+// Daily usage counters.
+//
+// Signed-in users are metered in Postgres (`usage_counters`), so the count
+// survives restarts and holds across instances. Anonymous visitors fall back to
+// the process-local map below, which is the best available without an identity —
+// it resets on deploy, which is an acceptable leak for a free tier.
 
 export type Meter = "questions" | "translations";
 
@@ -62,4 +65,41 @@ export function consumeQuota(key: string, tier: Tier, meter: Meter): QuotaVerdic
 /** Test seam. */
 export function resetQuotas(): void {
   buckets.clear();
+}
+
+// ── Durable counters, for signed-in users ────────────────────
+
+/**
+ * Spends one unit against the database, atomically. The upsert returns the new
+ * count, so two concurrent requests can't both slip past the last unit — which
+ * an in-memory read-then-write can.
+ *
+ * Falls back to the in-memory counter if the database is unreachable: a metering
+ * outage should slow nobody down, and the rate limiter still applies.
+ */
+export async function consumeQuotaFor(
+  identity: { userId?: string; quotaKey: string },
+  tier: Tier,
+  meter: Meter
+): Promise<QuotaVerdict> {
+  if (!identity.userId || !databaseConfigured()) {
+    return consumeQuota(identity.quotaKey, tier, meter);
+  }
+
+  const limit = limitFor(tier, meter);
+  try {
+    const rows = (await sql()`
+      insert into usage_counters (user_id, day, meter, count)
+      values (${identity.userId}, current_date, ${meter}, 1)
+      on conflict (user_id, day, meter)
+      do update set count = usage_counters.count + 1
+      returning count
+    `) as unknown as { count: number }[];
+
+    const used = rows[0]?.count ?? 1;
+    return { ok: used <= limit, used, limit, remaining: Math.max(0, limit - used) };
+  } catch (err) {
+    console.error("[quota] database metering failed, falling back to memory:", err);
+    return consumeQuota(identity.quotaKey, tier, meter);
+  }
 }
