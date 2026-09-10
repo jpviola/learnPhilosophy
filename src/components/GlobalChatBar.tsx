@@ -1,9 +1,11 @@
-import { createSignal, createMemo, Show, For, onMount } from "solid-js";
+import { createSignal, createMemo, createEffect, Show, For, onMount } from "solid-js";
 import { useNavigate } from "@solidjs/router";
 import clsx from "clsx";
 import { useI18n } from "~/i18n";
 import { useAsk, type AskContext } from "~/lib/useAsk";
 import { mode, hydrateLearner } from "~/lib/learner";
+import { hydratePlus, tier, questionsLeft, runningLow } from "~/lib/plus";
+import { PlusPanel } from "~/components/PlusPanel";
 import { searchTopics } from "~/lib/topics";
 import { TutorControls } from "~/components/TutorControls";
 
@@ -11,8 +13,12 @@ export function GlobalChatBar() {
   const { t, locale } = useI18n();
   const navigate = useNavigate();
   const [open, setOpen] = createSignal(false);
+  const [showPlus, setShowPlus] = createSignal(false);
 
-  onMount(hydrateLearner);
+  onMount(() => {
+    hydrateLearner();
+    hydratePlus();
+  });
 
   // No slug: the server grounds this surface in the general philosophy context.
   const context = (): AskContext => ({
@@ -20,6 +26,11 @@ export function GlobalChatBar() {
   });
 
   const ask = useAsk({ context, locale, mode });
+
+  // The upsell opens by itself only when the day's allowance runs out.
+  createEffect(() => {
+    if (ask.quotaReached()) setShowPlus(true);
+  });
 
   // Topics the tutor surfaced via tools; fall back to a keyword guess.
   const topicActions = createMemo(() =>
@@ -86,6 +97,20 @@ export function GlobalChatBar() {
               <span class="text-brand-primary" aria-hidden="true">✦</span>
               <span class="text-sm font-semibold text-brand-text">{t("chat.title")}</span>
             </div>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowPlus((v) => !v)}
+                aria-expanded={showPlus()}
+                class={clsx(
+                  "text-[11px] px-2 py-0.5 rounded-pill border transition-colors duration-fast",
+                  tier() === "plus"
+                    ? "border-brand-primary text-brand-primary"
+                    : "border-brand-border text-brand-muted hover:text-brand-text"
+                )}
+              >
+                {tier() === "plus" ? t("plus.badgePlus") : t("plus.badgeFree")}
+              </button>
             <button
               type="button"
               aria-label={t("chat.close")}
@@ -96,7 +121,14 @@ export function GlobalChatBar() {
                 <path d="M4.707 3.293a1 1 0 0 0-1.414 1.414L6.586 8l-3.293 3.293a1 1 0 1 0 1.414 1.414L8 9.414l3.293 3.293a1 1 0 0 0 1.414-1.414L9.414 8l3.293-3.293a1 1 0 0 0-1.414-1.414L8 6.586 4.707 3.293z" />
               </svg>
             </button>
+            </div>
           </div>
+
+          <Show when={showPlus()}>
+            <div class="px-4 pt-3">
+              <PlusPanel onClose={() => setShowPlus(false)} triggeredByLimit={ask.quotaReached()} />
+            </div>
+          </Show>
 
           {/* Messages */}
           <div class="flex-1 overflow-y-auto px-4 py-4 space-y-3 text-sm">
@@ -219,6 +251,16 @@ export function GlobalChatBar() {
                 </svg>
               </button>
             </div>
+
+            <Show when={runningLow()}>
+              <button
+                type="button"
+                onClick={() => setShowPlus(true)}
+                class="mt-2 w-full text-left text-[11px] text-brand-muted hover:text-brand-text"
+              >
+                {t("plus.questionsLeft", { left: String(questionsLeft()) })}
+              </button>
+            </Show>
           </div>
         </div>
       </Show>

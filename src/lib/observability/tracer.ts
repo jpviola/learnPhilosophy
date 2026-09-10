@@ -9,6 +9,7 @@ export interface TraceFields {
   locale?: string;
   level?: string;
   mode?: string;
+  tier?: string;
   retrieved?: boolean;
   inputChars?: number;
   outputChars?: number;

@@ -3,6 +3,7 @@ import { buildSystemPrompt } from "~/lib/prompts/templates";
 import { trimHistory } from "~/lib/agent/conversation";
 import type { AskRequest } from "~/lib/agent/types";
 import { createClient, modelFor } from "./openai-client";
+import { limitsFor, DEFAULT_TIER } from "~/lib/billing/tiers";
 import type { GROQ } from "./openai-client";
 
 // One streaming adapter for every OpenAI-compatible provider (Groq, Nebius, a
@@ -28,7 +29,7 @@ export async function callOpenAICompatible(
 
   const stream = await client.chat.completions.create({
     model: modelFor(provider),
-    max_tokens: 1024,
+    max_tokens: limitsFor(req.tier ?? DEFAULT_TIER).maxTokens,
     stream: true,
     messages,
   });

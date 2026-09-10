@@ -69,6 +69,7 @@ export function resolveAskRequest(
     mode: payload.mode,
     learnerContext: payload.learnerContext,
     tools: payload.tools,
+    tier: payload.tier,
     locale,
     ...resolveTutorContext(payload.slug, locale, payload.question),
   };

@@ -3,6 +3,7 @@ import { callAnthropic } from "./anthropic";
 import { callOpenSpace } from "./openspace";
 import { GROQ, NEBIUS, apiKeyFor } from "./openai-client";
 import type { AskRequest } from "~/lib/agent/types";
+import { limitsFor, DEFAULT_TIER } from "~/lib/billing/tiers";
 
 type ProviderFn = (req: AskRequest) => Promise<ReadableStream<Uint8Array>>;
 
@@ -40,6 +41,18 @@ export interface ProviderStream {
 }
 
 /**
+ * Moves the tier's preferred provider to the front — Plus answers are served by
+ * Claude, the free tier by Groq. The rest of the chain stays in place behind it,
+ * so a plan still degrades to a working answer rather than an error when its
+ * provider is unavailable.
+ */
+function orderForTier(providers: Provider[], req: AskRequest): Provider[] {
+  const preferred = limitsFor(req.tier ?? DEFAULT_TIER).preferredProvider;
+  const first = providers.filter((p) => p.name === preferred);
+  return first.length > 0 ? [...first, ...providers.filter((p) => p.name !== preferred)] : providers;
+}
+
+/**
  * Tries each available provider in order until one successfully opens a stream.
  * This is a runtime fallback: if the primary fails *before* streaming begins
  * (auth, a model the account can't use, network, rate limit), the next provider
@@ -47,7 +60,7 @@ export interface ProviderStream {
  * already committed to the client.
  */
 export async function openProviderStream(req: AskRequest): Promise<ProviderStream> {
-  const providers = availableProviders();
+  const providers = orderForTier(availableProviders(), req);
   if (providers.length === 0) {
     throw new Error(
       "No LLM provider configured. Set GROQ_API_KEY, ANTHROPIC_API_KEY, NEBIUS_API_KEY, or OPENSPACE_URL."

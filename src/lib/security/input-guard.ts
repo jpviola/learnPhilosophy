@@ -1,3 +1,4 @@
+import { isTier } from "~/lib/billing/tiers";
 import {
   LEARNER_LEVELS,
   TUTOR_MODES,
@@ -76,6 +77,9 @@ export function guardRequest(body: unknown): GuardResult {
   }
   if (req.tools !== undefined && typeof req.tools !== "boolean") {
     return { ok: false, status: 400, error: "tools must be a boolean" };
+  }
+  if (req.tier !== undefined && !isTier(req.tier)) {
+    return { ok: false, status: 400, error: "invalid tier" };
   }
   return { ok: true, status: 200 };
 }

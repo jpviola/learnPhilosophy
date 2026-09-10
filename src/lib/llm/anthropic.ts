@@ -3,6 +3,7 @@ import { buildSystemPrompt } from "~/lib/prompts/templates";
 import { trimHistory } from "~/lib/agent/conversation";
 import type { AskRequest } from "~/lib/agent/types";
 import { anthropicModel } from "./anthropic-client";
+import { limitsFor, DEFAULT_TIER } from "~/lib/billing/tiers";
 
 export async function callAnthropic(
   apiKey: string,
@@ -14,7 +15,7 @@ export async function callAnthropic(
 
   const stream = client.messages.stream({
     model: anthropicModel(),
-    max_tokens: 1024,
+    max_tokens: limitsFor(req.tier ?? DEFAULT_TIER).maxTokens,
     system: buildSystemPrompt(req),
     messages: [
       ...history.map((h) => ({ role: h.role, content: h.content })),

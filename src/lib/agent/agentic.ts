@@ -4,6 +4,7 @@ import { buildSystemPrompt } from "~/lib/prompts/templates";
 import { trimHistory } from "./conversation";
 import { TOOLS, executeTool, dedupeActions, type TutorAction } from "./tools/registry";
 import type { AskRequest } from "./types";
+import { limitsFor, DEFAULT_TIER } from "~/lib/billing/tiers";
 import { createClient, modelFor, preferredCompatibleProvider } from "~/lib/llm/openai-client";
 import { anthropicModel } from "~/lib/llm/anthropic-client";
 
@@ -13,7 +14,10 @@ import { anthropicModel } from "~/lib/llm/anthropic-client";
 // path — surfaced to the UI so the user can navigate from the chat.
 
 const MAX_ROUNDS = 4;
-const MAX_TOKENS = 1024;
+
+function maxTokensFor(req: AskRequest): number {
+  return limitsFor(req.tier ?? DEFAULT_TIER).maxTokens;
+}
 
 export interface AgenticResult {
   provider: string;
@@ -79,7 +83,7 @@ async function runOpenAIAgentic(
   for (let round = 0; round < MAX_ROUNDS; round++) {
     const resp = await client.chat.completions.create({
       model,
-      max_tokens: MAX_TOKENS,
+      max_tokens: maxTokensFor(req),
       messages,
       tools,
       tool_choice: "auto",
@@ -120,7 +124,7 @@ async function runOpenAIAgentic(
   // Tools exhausted the round budget — force a final answer (no tools), streamed.
   const stream = await client.chat.completions.create({
     model,
-    max_tokens: MAX_TOKENS,
+    max_tokens: maxTokensFor(req),
     stream: true,
     messages,
   });
@@ -163,7 +167,7 @@ async function runAnthropicAgentic(req: AskRequest, apiKey: string): Promise<Age
   for (let round = 0; round < MAX_ROUNDS; round++) {
     const resp = await client.messages.create({
       model: anthropicModel(),
-      max_tokens: MAX_TOKENS,
+      max_tokens: maxTokensFor(req),
       system,
       messages,
       tools: tools as any,
@@ -193,7 +197,7 @@ async function runAnthropicAgentic(req: AskRequest, apiKey: string): Promise<Age
     messages.push({ role: "user", content: toolResults as any });
   }
 
-  const stream = client.messages.stream({ model: anthropicModel(), max_tokens: MAX_TOKENS, system, messages });
+  const stream = client.messages.stream({ model: anthropicModel(), max_tokens: maxTokensFor(req), system, messages });
   const bytes = new ReadableStream<Uint8Array>({
     async start(controller) {
       try {

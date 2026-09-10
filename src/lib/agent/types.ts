@@ -1,4 +1,5 @@
 import type { Locale } from "~/i18n/locale";
+import type { Tier } from "~/lib/billing/tiers";
 
 export interface ChatMessage {
   role: "user" | "assistant";
@@ -37,6 +38,11 @@ export interface AskPayload {
   learnerContext?: string;
   /** Enable tool use (topic navigation + learning paths) for this turn. */
   tools?: boolean;
+  /**
+   * Plan the client claims. Advisory until there are accounts — see
+   * `lib/billing/tiers.ts`. The server still applies its own daily quota.
+   */
+  tier?: Tier;
 }
 
 /** The topic context the server looks up for a turn. Never client-supplied. */

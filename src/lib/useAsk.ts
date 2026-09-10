@@ -1,6 +1,7 @@
 import { createSignal, createMemo, onCleanup } from "solid-js";
 import { marked } from "marked";
 import { level, buildLearnerContext, recordQuestion } from "~/lib/learner";
+import { tier, recordQuestionUsage } from "~/lib/plus";
 import type { Locale } from "~/i18n/locale";
 import type { ChatMessage, TutorMode } from "~/lib/agent/types";
 import type { TutorAction } from "~/lib/agent/tools/registry";
@@ -32,6 +33,9 @@ export function useAsk(opts: {
   const [asked, setAsked] = createSignal(false);
   const [history, setHistory] = createSignal<ChatMessage[]>([]);
   const [actions, setActions] = createSignal<TutorAction[]>([]);
+  // Set when the day's allowance is spent, so the UI can offer the upgrade
+  // instead of showing a generic error.
+  const [quotaReached, setQuotaReached] = createSignal(false);
 
   let abortController: AbortController | null = null;
   onCleanup(() => abortController?.abort());
@@ -59,6 +63,7 @@ export function useAsk(opts: {
     setLoading(true);
     setAsked(true);
     setActions([]);
+    setQuotaReached(false);
     recordQuestion(trimmed);
 
     try {
@@ -74,14 +79,17 @@ export function useAsk(opts: {
           locale: opts.locale(),
           level: level(),
           mode: opts.mode(),
+          tier: tier(),
           learnerContext: buildLearnerContext(),
         }),
       });
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
+        if (data.reason === "quota") setQuotaReached(true);
         throw new Error(data.error ?? `HTTP ${res.status}`);
       }
+      recordQuestionUsage();
 
       // Tutor navigation actions arrive in a header before the streamed body.
       const actionsHeader = res.headers.get("X-Tutor-Actions");
@@ -140,6 +148,7 @@ export function useAsk(opts: {
     asked,
     history,
     actions,
+    quotaReached,
     submit,
     reset,
     resetConversation,

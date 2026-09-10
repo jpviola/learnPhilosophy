@@ -134,3 +134,26 @@ the markdown via the LLM and caches it in process memory (`lib/translate.ts`,
 keyed by content hash, with in-flight de-duplication). The page shows an
 "AI-translated" badge and a "show original" toggle; on any failure it falls back
 to the original body.
+
+## Plans (free / Plus)
+
+`lib/billing/tiers.ts` is the single source of truth for what each plan gets:
+daily questions, daily topic translations, how many passages of grounding the
+tutor is given, answer length, and which provider serves it — free on Groq
+(fast, ~$0.0004 an answer), Plus on Claude (~$0.006). `lib/billing/quota.ts`
+meters usage per client per UTC day. Greetings are answered by the router with
+no model call, so they don't spend anything.
+
+The upsell has no page of its own: `components/PlusPanel.tsx` opens inside the
+global chat bar, on demand or by itself when the day's allowance runs out.
+Prices live in `tiers.ts` (ARS and USD, with the launch discount written out
+rather than computed, and a test asserting the two agree).
+
+**Entitlement is not enforceable yet.** There are no accounts, so the tier
+arrives in the request body and anyone can claim `"plus"` and be served by
+Claude. What does hold is the per-IP daily quota, which applies to both plans.
+Turning this into something sellable needs, in order: accounts, a payment
+provider (the checkout URLs are already read from
+`VITE_CHECKOUT_URL_ARS`/`_USD`), and a server-side entitlement lookup to replace
+the client-supplied tier in `routes/api/ask.ts`. Until then the UI says the
+payment isn't live instead of pretending to take money.

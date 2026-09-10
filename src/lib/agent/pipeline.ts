@@ -5,6 +5,7 @@ import { rewriteForRetrieval } from "./query-rewriter";
 import { runAgenticTurn } from "./agentic";
 import type { TutorAction } from "./tools/registry";
 import type { AskRequest } from "./types";
+import { limitsFor, DEFAULT_TIER } from "~/lib/billing/tiers";
 
 export interface PipelineResult {
   provider: string;
@@ -39,7 +40,8 @@ export async function runAskPipeline(req: AskRequest): Promise<PipelineResult> {
     // Rewrite the query (anaphora) for retrieval recall, then select passages
     // (semantic if embeddings are configured, lexical otherwise).
     const retrievalQuery = rewriteForRetrieval(req.question, req.history);
-    const focused = await retrieveContextAsync(req.topicBody, retrievalQuery, 4);
+    const passages = limitsFor(req.tier ?? DEFAULT_TIER).retrievalPassages;
+    const focused = await retrieveContextAsync(req.topicBody, retrievalQuery, passages);
     if (focused) {
       req = { ...req, topicBody: focused };
       retrieved = true;
