@@ -69,6 +69,31 @@ export function resetQuotas(): void {
 
 // ── Durable counters, for signed-in users ────────────────────
 
+/** Reads a signed-in user's usage without spending any. */
+export async function peekQuotaFor(
+  identity: { userId?: string; quotaKey: string },
+  tier: Tier,
+  meter: Meter
+): Promise<QuotaVerdict> {
+  if (!identity.userId || !databaseConfigured()) {
+    return peekQuota(identity.quotaKey, tier, meter);
+  }
+
+  const limit = limitFor(tier, meter);
+  try {
+    const rows = (await sql()`
+      select count from usage_counters
+      where user_id = ${identity.userId} and day = current_date and meter = ${meter}
+    `) as unknown as { count: number }[];
+
+    const used = rows[0]?.count ?? 0;
+    return { ok: used < limit, used, limit, remaining: Math.max(0, limit - used) };
+  } catch (err) {
+    console.error("[quota] database read failed, falling back to memory:", err);
+    return peekQuota(identity.quotaKey, tier, meter);
+  }
+}
+
 /**
  * Spends one unit against the database, atomically. The upsert returns the new
  * count, so two concurrent requests can't both slip past the last unit — which

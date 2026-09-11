@@ -1,7 +1,7 @@
 import { createSignal, createMemo, onCleanup } from "solid-js";
 import { marked } from "marked";
 import { level, buildLearnerContext, recordQuestion } from "~/lib/learner";
-import { tier, recordQuestionUsage } from "~/lib/plus";
+import { refreshUsage } from "~/lib/plus";
 import type { Locale } from "~/i18n/locale";
 import type { ChatMessage, TutorMode } from "~/lib/agent/types";
 import type { TutorAction } from "~/lib/agent/tools/registry";
@@ -79,17 +79,16 @@ export function useAsk(opts: {
           locale: opts.locale(),
           level: level(),
           mode: opts.mode(),
-          tier: tier(),
           learnerContext: buildLearnerContext(),
         }),
       });
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        if (data.reason === "quota") setQuotaReached(true);
+        if (data.reason === "quota") { setQuotaReached(true); refreshUsage(); }
         throw new Error(data.error ?? `HTTP ${res.status}`);
       }
-      recordQuestionUsage();
+      refreshUsage();
 
       // Tutor navigation actions arrive in a header before the streamed body.
       const actionsHeader = res.headers.get("X-Tutor-Actions");

@@ -185,3 +185,26 @@ Schema lives in the Neon project `learnphilosophy` (`subscriptions`,
 `payment_events`, `usage_counters`). `payment_events` has a unique
 `(provider, event_id)` index so webhook replays are idempotent — providers retry,
 and a retry must not extend a subscription twice.
+
+### Signing in
+
+`components/AuthPanel.tsx` opens inside the global chat bar, next to the plan
+panel — an account is what a paid plan attaches to, not a wall in front of the
+tutor. Anonymous visitors keep working on the free plan.
+
+Email + password and Google are both live (Managed Better Auth, with Neon's
+shared Google credentials — swap in your own before launch). Email verification
+is off, so signing up works without waiting for a message.
+
+`GET /api/me` is what the UI believes: signed-in state, email, tier, and today's
+question count. **The browser keeps no plan state of its own.** `lib/plus.ts`
+used to read localStorage; it now derives everything from `/api/me`, because a
+remembered tier would be a claim the client has no standing to make.
+
+The auth SDK (~320 kB) is imported on demand rather than at module load: reading
+the plan is a plain fetch, and the SDK is only needed the moment someone signs
+in. It lands in its own chunk, so the initial page load is unaffected.
+
+With `VITE_NEON_AUTH_URL` unset the panel says accounts aren't configured and the
+rest of the app is unchanged — verified against a production server started with
+neither that variable nor `DATABASE_URL`.

@@ -4,8 +4,10 @@ import clsx from "clsx";
 import { useI18n } from "~/i18n";
 import { useAsk, type AskContext } from "~/lib/useAsk";
 import { mode, hydrateLearner } from "~/lib/learner";
-import { hydratePlus, tier, questionsLeft, runningLow } from "~/lib/plus";
+import { tier, questionsLeft, runningLow, signedIn } from "~/lib/plus";
+import { refreshMe } from "~/lib/auth";
 import { PlusPanel } from "~/components/PlusPanel";
+import { AuthPanel } from "~/components/AuthPanel";
 import { searchTopics } from "~/lib/topics";
 import { TutorControls } from "~/components/TutorControls";
 
@@ -14,10 +16,11 @@ export function GlobalChatBar() {
   const navigate = useNavigate();
   const [open, setOpen] = createSignal(false);
   const [showPlus, setShowPlus] = createSignal(false);
+  const [showAuth, setShowAuth] = createSignal(false);
 
   onMount(() => {
     hydrateLearner();
-    hydratePlus();
+    void refreshMe();
   });
 
   // No slug: the server grounds this surface in the general philosophy context.
@@ -100,6 +103,14 @@ export function GlobalChatBar() {
             <div class="flex items-center gap-2">
               <button
                 type="button"
+                onClick={() => setShowAuth((v) => !v)}
+                aria-expanded={showAuth()}
+                class="text-[11px] px-2 py-0.5 rounded-pill border border-brand-border text-brand-muted hover:text-brand-text transition-colors duration-fast"
+              >
+                {signedIn() ? t("auth.account") : t("auth.signInShort")}
+              </button>
+              <button
+                type="button"
                 onClick={() => setShowPlus((v) => !v)}
                 aria-expanded={showPlus()}
                 class={clsx(
@@ -124,9 +135,22 @@ export function GlobalChatBar() {
             </div>
           </div>
 
+          <Show when={showAuth()}>
+            <div class="px-4 pt-3">
+              <AuthPanel onClose={() => setShowAuth(false)} />
+            </div>
+          </Show>
+
           <Show when={showPlus()}>
             <div class="px-4 pt-3">
-              <PlusPanel onClose={() => setShowPlus(false)} triggeredByLimit={ask.quotaReached()} />
+              <PlusPanel
+                onClose={() => setShowPlus(false)}
+                triggeredByLimit={ask.quotaReached()}
+                onSignIn={() => {
+                  setShowPlus(false);
+                  setShowAuth(true);
+                }}
+              />
             </div>
           </Show>
 

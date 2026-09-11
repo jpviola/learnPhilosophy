@@ -10,7 +10,7 @@ import {
   limitsFor,
   type Currency,
 } from "~/lib/billing/tiers";
-import { tier, setTier, questionsLeft, questionsLimit } from "~/lib/plus";
+import { tier, signedIn, questionsLeft, questionsLimit } from "~/lib/plus";
 
 // The upsell lives inside the chat bar rather than on a pricing page: the moment
 // someone runs out of questions is the moment the plan means something.
@@ -19,6 +19,8 @@ interface PlusPanelProps {
   onClose: () => void;
   /** Rendered because the learner hit the daily cap, rather than by choice. */
   triggeredByLimit?: boolean;
+  /** Opens the account panel: buying requires an account to attach the plan to. */
+  onSignIn?: () => void;
 }
 
 export function PlusPanel(props: PlusPanelProps) {
@@ -128,23 +130,24 @@ export function PlusPanel(props: PlusPanelProps) {
       <Show
         when={checkout()}
         fallback={
-          <div class="space-y-2">
-            <p class="text-xs text-brand-muted rounded-lg bg-brand-chip border border-brand-border px-3 py-2">
-              {t("plus.checkoutComingSoon")}
-            </p>
-            <Show when={import.meta.env.DEV}>
-              <button
-                type="button"
-                onClick={() => setTier(tier() === "plus" ? "free" : "plus")}
-                class="w-full text-[11px] px-3 py-1.5 rounded-lg border border-dashed border-brand-border text-brand-muted hover:text-brand-text"
-              >
-                {t("plus.devToggle", { tier: tier() })}
-              </button>
-            </Show>
-          </div>
+          <p class="text-xs text-brand-muted rounded-lg bg-brand-chip border border-brand-border px-3 py-2">
+            {t("plus.checkoutComingSoon")}
+          </p>
         }
       >
         {(url) => (
+          <Show
+            when={signedIn()}
+            fallback={
+              <button
+                type="button"
+                onClick={() => props.onSignIn?.()}
+                class="w-full text-center text-sm font-semibold px-4 py-2 rounded-lg bg-brand-primary text-white hover:opacity-90 transition-opacity duration-fast"
+              >
+                {t("plus.signInFirst")}
+              </button>
+            }
+          >
           <a
             href={url()}
             target="_blank"
@@ -153,6 +156,7 @@ export function PlusPanel(props: PlusPanelProps) {
           >
             {t("plus.cta", { price: formatPrice(price().launch, currency(), locale()) })}
           </a>
+          </Show>
         )}
       </Show>
     </div>
