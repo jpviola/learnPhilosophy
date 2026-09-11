@@ -27,9 +27,16 @@ export function sessionTokenFromCookie(cookie: string | null): string | undefine
   if (!cookie) return undefined;
   const match = cookie.match(SESSION_COOKIE);
   if (!match) return undefined;
-  // Better Auth signs the cookie as "<token>.<signature>"; the token is the part
-  // stored in neon_auth.session.
-  return decodeURIComponent(match[1]).split(".")[0] || undefined;
+  try {
+    // Better Auth signs the cookie as "<token>.<signature>"; the token is the
+    // part stored in neon_auth.session.
+    return decodeURIComponent(match[1]).split(".")[0] || undefined;
+  } catch {
+    // A malformed percent-escape (`%zz`) makes decodeURIComponent throw. The
+    // visitor is simply not signed in — this must never surface as a 500 that
+    // persists until they clear their cookies.
+    return undefined;
+  }
 }
 
 /**

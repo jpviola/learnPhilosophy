@@ -33,7 +33,7 @@ async function runLiveEval(items: GoldenItem[], threshold: number) {
   const results = [];
   for (const item of items) {
     // Same resolution path as /api/ask, so the eval grades the real context.
-    const req = resolveAskRequest({ question: item.question, slug: item.slug }, "es");
+    const req = resolveAskRequest({ question: item.question, slug: item.slug }, "es", "free");
     const { stream } = await runAskPipeline(req);
     const answer = await readStream(stream);
     const judgment = await judgeAnswer(item.question, answer, item.expect);

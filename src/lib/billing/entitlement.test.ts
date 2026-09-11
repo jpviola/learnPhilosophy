@@ -42,6 +42,16 @@ describe("sessionTokenFromCookie", () => {
   it("is not fooled by a lookalike cookie name", () => {
     expect(sessionTokenFromCookie("not-better-auth.session_token=fake")).not.toBe("fake");
   });
+
+  // decodeURIComponent throws URIError on a bad escape. Before this guard, one
+  // malformed cookie 500'd every request until the visitor cleared their cookies.
+  it.each(["%zz", "%", "abc%E0%A4%A", "100%"])(
+    "treats the malformed value %j as not signed in instead of throwing",
+    (value) => {
+      expect(() => sessionTokenFromCookie(`better-auth.session_token=${value}`)).not.toThrow();
+      expect(sessionTokenFromCookie(`better-auth.session_token=${value}`)).toBeUndefined();
+    }
+  );
 });
 
 describe("isEntitled", () => {

@@ -149,14 +149,12 @@ global chat bar, on demand or by itself when the day's allowance runs out.
 Prices live in `tiers.ts` (ARS and USD, with the launch discount written out
 rather than computed, and a test asserting the two agree).
 
-**Entitlement is not enforceable yet.** There are no accounts, so the tier
-arrives in the request body and anyone can claim `"plus"` and be served by
-Claude. What does hold is the per-IP daily quota, which applies to both plans.
-Turning this into something sellable needs, in order: accounts, a payment
-provider (the checkout URLs are already read from
-`VITE_CHECKOUT_URL_ARS`/`_USD`), and a server-side entitlement lookup to replace
-the client-supplied tier in `routes/api/ask.ts`. Until then the UI says the
-payment isn't live instead of pretending to take money.
+**What is still missing is the payment webhook.** Accounts and entitlement are
+done (below); nothing yet writes a `subscriptions` row, so `grantSubscription`
+has no caller and the checkout URLs are unset. The UI says payment isn't live
+rather than pretending to take money. The checkout link already carries the
+account id — `external_reference` for Mercado Pago, `checkout[custom][user_id]`
+for Lemon Squeezy — so the webhook will know whose plan to activate.
 
 ### Accounts and server-side entitlement
 

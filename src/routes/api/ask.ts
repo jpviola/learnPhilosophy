@@ -9,6 +9,7 @@ import { serverT } from "~/i18n/server";
 import { resolveLocale } from "~/i18n/locale";
 import type { AskPayload, AskRequest } from "~/lib/agent/types";
 import { consumeQuotaFor } from "~/lib/billing/quota";
+import { visitorKey } from "~/lib/security/visitor";
 import { resolveIdentity } from "~/lib/billing/entitlement";
 
 function textStream(text: string): ReadableStream<Uint8Array> {
@@ -80,7 +81,8 @@ export async function POST(event: APIEvent) {
   // The plan comes from the session and the subscription row — never from the
   // request body. `payload.tier` is accepted by the guard and then ignored, so
   // an older client sending it changes nothing.
-  const identity = await resolveIdentity(event.request, clientKey(event.request));
+  const visitor = visitorKey(event.request, clientKey(event.request));
+  const identity = await resolveIdentity(event.request, visitor.key);
   const tier = identity.tier;
 
   const trace = startTrace("ask");
@@ -160,6 +162,8 @@ export async function POST(event: APIEvent) {
     if (allActions.length > 0) {
       headers["X-Tutor-Actions"] = encodeURIComponent(JSON.stringify(allActions));
     }
+
+    if (visitor.setCookie) headers["Set-Cookie"] = visitor.setCookie;
 
     return new Response(counted, { headers });
   } catch (err) {

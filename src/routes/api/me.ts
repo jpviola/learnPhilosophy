@@ -2,6 +2,7 @@ import type { APIEvent } from "@solidjs/start/server";
 import { resolveIdentity } from "~/lib/billing/entitlement";
 import { peekQuotaFor } from "~/lib/billing/quota";
 import { clientKey } from "~/lib/security/input-guard";
+import { visitorKey } from "~/lib/security/visitor";
 import { limitsFor } from "~/lib/billing/tiers";
 
 // Who the browser is, according to the server. The UI reads its plan and its
@@ -10,12 +11,16 @@ import { limitsFor } from "~/lib/billing/tiers";
 // a guess it has no business making.
 
 export async function GET(event: APIEvent) {
-  const identity = await resolveIdentity(event.request, clientKey(event.request));
+  const visitor = visitorKey(event.request, clientKey(event.request));
+  const identity = await resolveIdentity(event.request, visitor.key);
   const questions = await peekQuotaFor(identity, identity.tier, "questions");
 
   return new Response(
     JSON.stringify({
       signedIn: Boolean(identity.userId),
+      // Their own id. The checkout carries it so the payment webhook knows
+      // whose subscription to activate.
+      userId: identity.userId ?? null,
       email: identity.email ?? null,
       tier: identity.tier,
       subscriptionActive: identity.subscriptionActive,
@@ -31,6 +36,7 @@ export async function GET(event: APIEvent) {
         "Content-Type": "application/json",
         // Per-visitor and changes as they use the app; never cache it.
         "Cache-Control": "no-store",
+        ...(visitor.setCookie ? { "Set-Cookie": visitor.setCookie } : {}),
       },
     }
   );

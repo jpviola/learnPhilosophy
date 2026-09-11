@@ -11,6 +11,7 @@ import {
   type Currency,
 } from "~/lib/billing/tiers";
 import { tier, signedIn, questionsLeft, questionsLimit } from "~/lib/plus";
+import { me } from "~/lib/auth";
 
 // The upsell lives inside the chat bar rather than on a pricing page: the moment
 // someone runs out of questions is the moment the plan means something.
@@ -28,7 +29,10 @@ export function PlusPanel(props: PlusPanelProps) {
   const [currency, setCurrency] = createSignal<Currency>(defaultCurrency(locale()));
 
   const price = () => PRICES[currency()];
-  const checkout = () => checkoutUrl(currency());
+  // The checkout carries the account id so the webhook knows whose plan to
+  // activate; without a session there is nothing to attach a payment to, which
+  // is why the button below asks for an account first.
+  const checkout = () => checkoutUrl(currency(), me().userId ?? undefined);
 
   const freeLimits = limitsFor("free");
   const plusLimits = limitsFor("plus");

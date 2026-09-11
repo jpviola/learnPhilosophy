@@ -3,7 +3,8 @@ import { getMetaBySlug } from "~/lib/content";
 import { getTopicBody } from "~/lib/content-body";
 import { translateBody } from "~/lib/translate";
 import { rateLimit, clientKey } from "~/lib/security/input-guard";
-import { consumeQuotaFor } from "~/lib/billing/quota";
+import { visitorKey } from "~/lib/security/visitor";
+import { consumeQuotaFor, peekQuotaFor } from "~/lib/billing/quota";
 import { resolveIdentity } from "~/lib/billing/entitlement";
 import { resolveLocale, SUPPORTED_LOCALES } from "~/i18n/locale";
 
@@ -39,16 +40,23 @@ export async function POST(event: APIEvent) {
     return json({ body, translated: false, sameLanguage: true });
   }
 
-  // Each translation is a full-document model call, so it is metered per plan.
-  const identity = await resolveIdentity(event.request, clientKey(event.request));
-  const quota = await consumeQuotaFor(identity, identity.tier, "translations");
-  if (!quota.ok) {
+  // A translation is a full-document model call, so it is metered per plan —
+  // but only when it actually reaches the model. Serving the same topic from
+  // the in-process cache costs nothing, and the free tier is small enough
+  // (2/day) that charging for cache hits would cut people off for re-reading a
+  // page they already opened.
+  const identity = await resolveIdentity(event.request, visitorKey(event.request, clientKey(event.request)).key);
+  const allowance = await peekQuotaFor(identity, identity.tier, "translations");
+  if (!allowance.ok) {
     return json(
-      { error: "translation quota reached", reason: "quota", tier: identity.tier, limit: quota.limit },
+      { error: "translation quota reached", reason: "quota", tier: identity.tier, limit: allowance.limit },
       429
     );
   }
 
   const result = await translateBody(locale, body);
-  return json(result);
+  if (result.billable) {
+    await consumeQuotaFor(identity, identity.tier, "translations");
+  }
+  return json({ body: result.body, translated: result.translated });
 }

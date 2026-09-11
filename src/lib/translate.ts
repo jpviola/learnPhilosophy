@@ -78,6 +78,9 @@ async function callLLM(body: string, locale: Locale): Promise<string> {
 export interface TranslationResult {
   body: string;
   translated: boolean;
+  /** True only when this call reached the model. Cache and in-flight hits are
+   *  free, and must not spend the learner's daily allowance. */
+  billable?: boolean;
 }
 
 /**
@@ -91,19 +94,21 @@ export async function translateBody(
   const key = cacheKey(locale, body);
 
   const cached = cache.get(key);
-  if (cached) return { body: cached, translated: true };
+  if (cached) return { body: cached, translated: true, billable: false };
 
   const existing = inflight.get(key);
-  if (existing) return { body: await existing, translated: true };
+  if (existing) return { body: await existing, translated: true, billable: false };
 
   const promise = callLLM(body, locale);
   inflight.set(key, promise);
   try {
     const result = await promise;
     rememberTranslation(key, result);
-    return { body: result, translated: true };
+    return { body: result, translated: true, billable: true };
   } catch {
-    return { body, translated: false };
+    // A failed translation returns the original text; charging for it would
+    // take an allowance the learner got nothing for.
+    return { body, translated: false, billable: false };
   } finally {
     inflight.delete(key);
   }

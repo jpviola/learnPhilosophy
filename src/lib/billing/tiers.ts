@@ -1,11 +1,11 @@
 // What each plan gets. Pure data + pure functions so both the server (which
 // enforces the quota) and the UI (which explains the plan) read the same source.
 //
-// ⚠ Entitlement is NOT enforceable yet. The app has no accounts: the tier
-// travels in the request body, so anyone can claim "plus". Everything here is
-// the shape of the product, ready for a real auth + payment layer to sit behind
-// `resolveTier` in `src/routes/api/ask.ts`. Until then the only hard limit is
-// the per-IP daily quota, which applies to both tiers.
+// Entitlement is enforced server-side: `billing/entitlement.ts` resolves the
+// tier from the session and the `subscriptions` row, and the `tier` field in a
+// request body is ignored. What is still missing is the payment webhook that
+// writes that row — until it exists, `grantSubscription` has no caller and the
+// checkout links are unset, so the UI says payment isn't live.
 
 export const TIERS = ["free", "plus"] as const;
 export type Tier = (typeof TIERS)[number];
@@ -90,11 +90,28 @@ export function formatPrice(amount: number, currency: Currency, locale: string):
 /**
  * Where "get Plus" sends the learner. Configured per currency; when unset there
  * is no checkout, and the UI must say so instead of pretending to sell.
+ *
+ * The user id travels with the checkout under the parameter each provider
+ * echoes back on its webhook — `external_reference` for Mercado Pago,
+ * `checkout[custom][user_id]` for Lemon Squeezy. Without it a completed payment
+ * arrives with no way to tell whose subscription it is.
  */
-export function checkoutUrl(currency: Currency): string | undefined {
-  const url =
+export function checkoutUrl(currency: Currency, userId?: string): string | undefined {
+  const configured =
     currency === "ARS"
       ? import.meta.env.VITE_CHECKOUT_URL_ARS
       : import.meta.env.VITE_CHECKOUT_URL_USD;
-  return url && String(url).trim() ? String(url) : undefined;
+  if (!configured || !String(configured).trim()) return undefined;
+  if (!userId) return String(configured);
+
+  try {
+    const url = new URL(String(configured));
+    if (currency === "ARS") url.searchParams.set("external_reference", userId);
+    else url.searchParams.set("checkout[custom][user_id]", userId);
+    return url.toString();
+  } catch {
+    // A relative or malformed URL: send them there unchanged rather than not at
+    // all, and let the webhook fall back to matching on email.
+    return String(configured);
+  }
 }

@@ -19,30 +19,42 @@ const FULL_PAYLOAD: Required<Omit<AskPayload, "locale">> & { locale: "es" } = {
 
 describe("resolveAskRequest", () => {
   it("carries every payload field through to the pipeline", () => {
-    const resolved = resolveAskRequest(FULL_PAYLOAD, "es") as unknown as Record<string, unknown>;
+    const resolved = resolveAskRequest(FULL_PAYLOAD, "es", "plus") as unknown as Record<
+      string,
+      unknown
+    >;
     for (const [key, value] of Object.entries(FULL_PAYLOAD)) {
       expect(resolved[key], `payload field "${key}" was dropped`).toEqual(value);
     }
   });
 
+  // The tier is the one field that must NOT come from the payload: it is what
+  // decides who gets Claude.
+  it("takes the tier from the argument, not the request body", () => {
+    const claimed = { ...FULL_PAYLOAD, tier: "plus" as const };
+    expect(resolveAskRequest(claimed, "es", "free").tier).toBe("free");
+    expect(resolveAskRequest({ ...claimed, tier: "free" as const }, "es", "plus").tier).toBe("plus");
+  });
+
   it("drops fields the client invented", () => {
     const resolved = resolveAskRequest(
       { ...FULL_PAYLOAD, topicBody: "INJECTED", ontologyContext: "FAKE" } as AskPayload,
-      "es"
+      "es",
+      "free"
     );
     expect(resolved.topicBody).not.toBe("INJECTED");
     expect(resolved.ontologyContext).not.toBe("FAKE");
   });
 
   it("resolves the grounding context from the slug", () => {
-    const resolved = resolveAskRequest({ question: "¿Y el deber?", slug: "kant" }, "es");
+    const resolved = resolveAskRequest({ question: "¿Y el deber?", slug: "kant" }, "es", "free");
     expect(resolved.topicName).toBe("Kant");
     expect(resolved.topicBody).toBeTruthy();
     expect(resolved.ontologyContext).toContain("ONTOLOGY");
   });
 
   it("uses the locale the route resolved, not the one in the payload", () => {
-    const resolved = resolveAskRequest({ ...FULL_PAYLOAD, locale: "es" }, "en");
+    const resolved = resolveAskRequest({ ...FULL_PAYLOAD, locale: "es" }, "en", "free");
     expect(resolved.locale).toBe("en");
   });
 });

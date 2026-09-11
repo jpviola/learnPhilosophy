@@ -56,6 +56,16 @@ describe("consumeQuota", () => {
 });
 
 describe("peekQuota", () => {
+  // /api/me peeks on every page view; if that created a bucket per visitor the
+  // map would grow without bound.
+  it("does not create a bucket for a key it has never seen", () => {
+    const verdict = peekQuota("never-seen", "free", "questions");
+    expect(verdict.used).toBe(0);
+    expect(verdict.ok).toBe(true);
+    // Spending once must still start from zero, proving the peek recorded nothing.
+    expect(consumeQuota("never-seen", "free", "questions").used).toBe(1);
+  });
+
   it("reports usage without spending any", () => {
     consumeQuota("ip-h", "free", "questions");
     const first = peekQuota("ip-h", "free", "questions");

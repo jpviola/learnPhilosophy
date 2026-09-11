@@ -36,24 +36,45 @@ function singleChunkStream(text: string): ReadableStream<Uint8Array> {
   });
 }
 
-/** Runs a tool-enabled turn against whichever provider supports it. */
+/**
+ * Runs a tool-enabled turn, on the provider the plan pays for.
+ *
+ * The tool-using path has to honour the tier the same way `openProviderStream`
+ * does: the global chat bar always sets `tools: true`, so routing this loop
+ * blindly to the cheapest provider would mean a Plus subscriber never actually
+ * gets Claude — the one thing the plan advertises.
+ */
 export async function runAgenticTurn(req: AskRequest): Promise<AgenticResult> {
   const anthropicKey = process.env.ANTHROPIC_API_KEY;
   const compatible = preferredCompatibleProvider();
+  const preferred = limitsFor(req.tier ?? DEFAULT_TIER).preferredProvider;
 
-  if (compatible) {
+  const anthropicRun = anthropicKey
+    ? { name: "anthropic", run: () => runAnthropicAgentic(req, anthropicKey) }
+    : undefined;
+  const compatibleRun = compatible
+    ? { name: "compatible", run: () => runOpenAIAgentic(req, compatible) }
+    : undefined;
+
+  // Preferred first, the other as the fallback — so a plan still gets a
+  // tool-using answer when its own provider is unavailable, rather than
+  // dropping to a plain one.
+  const attempts = (
+    preferred === "anthropic" ? [anthropicRun, compatibleRun] : [compatibleRun, anthropicRun]
+  ).filter((a): a is NonNullable<typeof a> => Boolean(a));
+
+  if (attempts.length === 0) throw new Error("No tool-capable provider configured");
+
+  let lastError: unknown;
+  for (const attempt of attempts) {
     try {
-      return await runOpenAIAgentic(req, compatible);
+      return await attempt.run();
     } catch (err) {
-      // Without this the turn would drop all the way back to a plain answer and
-      // lose tool use, even though Anthropic could have run the same loop.
-      if (!anthropicKey) throw err;
-      console.warn("[agentic] compatible provider failed, falling back to Anthropic:", err);
+      lastError = err;
+      console.warn(`[agentic] ${attempt.name} provider failed, trying next:`, err);
     }
   }
-
-  if (anthropicKey) return runAnthropicAgentic(req, anthropicKey);
-  throw new Error("No tool-capable provider configured");
+  throw lastError instanceof Error ? lastError : new Error("All tool-capable providers failed");
 }
 
 // ── OpenAI-compatible (Nebius) ───────────────────────────────

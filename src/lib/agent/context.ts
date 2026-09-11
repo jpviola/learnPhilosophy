@@ -61,8 +61,12 @@ export function resolveTutorContext(
 export function resolveAskRequest(
   payload: AskPayload,
   locale: Locale,
-  /** Plan resolved server-side. Overrides anything the payload claimed. */
-  tier: Tier = payload.tier ?? "free"
+  /**
+   * Plan resolved server-side. Required on purpose: a default of
+   * `payload.tier` would let a forgetful caller re-open client-claimed Plus,
+   * which is exactly the hole this function exists to close.
+   */
+  tier: Tier
 ): AskRequest {
   return {
     question: payload.question,

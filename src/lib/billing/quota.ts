@@ -22,10 +22,27 @@ function today(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-function bucketFor(key: string): Bucket {
+/**
+ * Drops entries from previous days. Without this the map grows one key per
+ * visitor forever — and /api/me touches it on every page view, so it grows
+ * fast. Called on writes only; reads must not create work or entries.
+ */
+function evictStaleBuckets(day: string): void {
+  for (const [key, bucket] of buckets) {
+    if (bucket.day !== day) buckets.delete(key);
+  }
+}
+
+function readBucket(key: string): Bucket | undefined {
+  const bucket = buckets.get(key);
+  return bucket && bucket.day === today() ? bucket : undefined;
+}
+
+function writableBucket(key: string): Bucket {
   const day = today();
   const existing = buckets.get(key);
   if (existing && existing.day === day) return existing;
+  if (existing) evictStaleBuckets(day);
   const fresh: Bucket = { day, counts: { questions: 0, translations: 0 } };
   buckets.set(key, fresh);
   return fresh;
@@ -43,17 +60,17 @@ function limitFor(tier: Tier, meter: Meter): number {
   return meter === "questions" ? limits.questionsPerDay : limits.translationsPerDay;
 }
 
-/** Reads usage without spending any. */
+/** Reads usage without spending any — and without creating a bucket. */
 export function peekQuota(key: string, tier: Tier, meter: Meter): QuotaVerdict {
   const limit = limitFor(tier, meter);
-  const used = bucketFor(key).counts[meter];
+  const used = readBucket(key)?.counts[meter] ?? 0;
   return { ok: used < limit, used, limit, remaining: Math.max(0, limit - used) };
 }
 
 /** Spends one unit if the quota allows it. Returns the verdict either way. */
 export function consumeQuota(key: string, tier: Tier, meter: Meter): QuotaVerdict {
   const limit = limitFor(tier, meter);
-  const bucket = bucketFor(key);
+  const bucket = writableBucket(key);
   const used = bucket.counts[meter];
   if (used >= limit) {
     return { ok: false, used, limit, remaining: 0 };
@@ -113,16 +130,27 @@ export async function consumeQuotaFor(
 
   const limit = limitFor(tier, meter);
   try {
+    // The `where` on the conflict branch is what makes a refusal cost nothing:
+    // once the count reaches the limit the update matches no row, so a rejected
+    // request can't push `used` past `limit`. Same contract as the in-memory
+    // counter, and still atomic — two concurrent requests can't both take the
+    // last unit.
     const rows = (await sql()`
       insert into usage_counters (user_id, day, meter, count)
       values (${identity.userId}, current_date, ${meter}, 1)
       on conflict (user_id, day, meter)
       do update set count = usage_counters.count + 1
+      where usage_counters.count < ${limit}
       returning count
     `) as unknown as { count: number }[];
 
-    const used = rows[0]?.count ?? 1;
-    return { ok: used <= limit, used, limit, remaining: Math.max(0, limit - used) };
+    if (rows.length > 0) {
+      const used = rows[0].count;
+      return { ok: true, used, limit, remaining: Math.max(0, limit - used) };
+    }
+
+    // Nothing was updated: the allowance is already spent.
+    return { ok: false, used: limit, limit, remaining: 0 };
   } catch (err) {
     console.error("[quota] database metering failed, falling back to memory:", err);
     return consumeQuota(identity.quotaKey, tier, meter);

@@ -14,6 +14,8 @@ import { DEFAULT_TIER, type Tier } from "~/lib/billing/tiers";
 
 export interface Me {
   signedIn: boolean;
+  /** The account id, used to attribute a payment back to this user. */
+  userId?: string;
   email: string | null;
   tier: Tier;
   subscriptionActive: boolean;
