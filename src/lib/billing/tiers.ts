@@ -23,6 +23,12 @@ export interface TierLimits {
   maxTokens: number;
   /** Provider this tier is served by, when its key is configured. */
   preferredProvider: "groq" | "anthropic";
+  /**
+   * Whether a failure of the preferred provider may fall through to Anthropic.
+   * Off for free: when Groq is rate-limited (which a flood of free questions can
+   * cause) free traffic would otherwise be billed at Claude prices.
+   */
+  fallbackToAnthropic: boolean;
 }
 
 export const TIER_LIMITS: Record<Tier, TierLimits> = {
@@ -32,6 +38,7 @@ export const TIER_LIMITS: Record<Tier, TierLimits> = {
     retrievalPassages: 4,
     maxTokens: 1024,
     preferredProvider: "groq",
+    fallbackToAnthropic: false,
   },
   plus: {
     // Not "unlimited": a ceiling that no honest learner reaches, but that caps
@@ -41,6 +48,7 @@ export const TIER_LIMITS: Record<Tier, TierLimits> = {
     retrievalPassages: 8,
     maxTokens: 3072,
     preferredProvider: "anthropic",
+    fallbackToAnthropic: true,
   },
 };
 

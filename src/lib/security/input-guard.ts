@@ -101,9 +101,26 @@ function isValidMessage(m: unknown): m is ChatMessage {
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS = 20;
 const hits = new Map<string, number[]>();
+// Keys are only replaced when the same client returns, so a stream of distinct
+// (spoofed) keys would grow the map without bound. Sweep expired windows once
+// it gets large.
+const MAX_TRACKED_KEYS = 10_000;
+
+let lastSweep = 0;
+
+function sweepExpired(now: number): void {
+  // At most once per second: under a flood of fresh keys a sweep per request
+  // would turn every request into a full scan.
+  if (now - lastSweep < 1000) return;
+  lastSweep = now;
+  for (const [key, times] of hits) {
+    if (times.length === 0 || now - times[times.length - 1] >= WINDOW_MS) hits.delete(key);
+  }
+}
 
 export function rateLimit(key: string): { ok: boolean; retryAfter?: number } {
   const now = Date.now();
+  if (hits.size >= MAX_TRACKED_KEYS && !hits.has(key)) sweepExpired(now);
   const recent = (hits.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
 
   if (recent.length >= MAX_REQUESTS) {

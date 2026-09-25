@@ -47,9 +47,14 @@ function singleChunkStream(text: string): ReadableStream<Uint8Array> {
 export async function runAgenticTurn(req: AskRequest): Promise<AgenticResult> {
   const anthropicKey = process.env.ANTHROPIC_API_KEY;
   const compatible = preferredCompatibleProvider();
-  const preferred = limitsFor(req.tier ?? DEFAULT_TIER).preferredProvider;
+  const limits = limitsFor(req.tier ?? DEFAULT_TIER);
+  const preferred = limits.preferredProvider;
 
-  const anthropicRun = anthropicKey
+  // Same rule as `orderForTier`: a plan without the Anthropic fallback only
+  // reaches Claude when no cheaper tool-capable provider is configured.
+  const anthropicAllowed =
+    preferred === "anthropic" || limits.fallbackToAnthropic || !compatible;
+  const anthropicRun = anthropicKey && anthropicAllowed
     ? { name: "anthropic", run: () => runAnthropicAgentic(req, anthropicKey) }
     : undefined;
   const compatibleRun = compatible

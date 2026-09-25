@@ -46,10 +46,17 @@ export interface ProviderStream {
  * so a plan still degrades to a working answer rather than an error when its
  * provider is unavailable.
  */
-function orderForTier(providers: Provider[], req: AskRequest): Provider[] {
-  const preferred = limitsFor(req.tier ?? DEFAULT_TIER).preferredProvider;
+export function orderForTier(providers: Provider[], req: AskRequest): Provider[] {
+  const limits = limitsFor(req.tier ?? DEFAULT_TIER);
+  const preferred = limits.preferredProvider;
   const first = providers.filter((p) => p.name === preferred);
-  return first.length > 0 ? [...first, ...providers.filter((p) => p.name !== preferred)] : providers;
+  const ordered =
+    first.length > 0 ? [...first, ...providers.filter((p) => p.name !== preferred)] : providers;
+  if (limits.fallbackToAnthropic || preferred === "anthropic") return ordered;
+  // Anthropic only when nothing cheaper is configured at all — never as the
+  // fallback for a cheaper provider that is failing.
+  const cheaper = ordered.filter((p) => p.name !== "anthropic");
+  return cheaper.length > 0 ? cheaper : ordered;
 }
 
 /**

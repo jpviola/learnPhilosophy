@@ -1,5 +1,5 @@
 import { createSignal, createMemo, onCleanup } from "solid-js";
-import { marked } from "marked";
+import { renderMarkdown } from "~/lib/markdown";
 import { level, buildLearnerContext, recordQuestion } from "~/lib/learner";
 import { refreshUsage } from "~/lib/plus";
 import type { Locale } from "~/i18n/locale";
@@ -43,10 +43,12 @@ export function useAsk(opts: {
   const answerHtml = createMemo(() => {
     const raw = answer();
     if (!raw) return "";
+    // Model output is untrusted (prompt injection, poisoned corpus passages) and
+    // lands in innerHTML on the origin that holds the session — always sanitize.
     try {
-      return marked.parse(raw) as string;
+      return renderMarkdown(raw);
     } catch {
-      return raw;
+      return raw.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
   });
 

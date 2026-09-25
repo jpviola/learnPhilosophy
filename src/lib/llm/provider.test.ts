@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from "vitest";
-import { availableProviders, openProviderStream } from "./provider";
+import { availableProviders, openProviderStream, orderForTier } from "./provider";
 import type { AskRequest } from "~/lib/agent/types";
 
 const KEYS = ["GROQ_API_KEY", "NEBIUS_API_KEY", "ANTHROPIC_API_KEY", "OPENSPACE_URL"];
@@ -61,5 +61,33 @@ describe("openProviderStream", () => {
     only({ GROQ_API_KEY: "invalid", GROQ_BASE_URL: "http://127.0.0.1:9/v1/" });
     await expect(openProviderStream(req)).rejects.toBeTruthy();
     delete process.env.GROQ_BASE_URL;
+  });
+});
+
+describe("orderForTier", () => {
+  const base: AskRequest = {
+    question: "q",
+    topicName: "t",
+    topicDescription: "",
+    topicCategory: "c",
+    resourceTitles: [],
+  };
+  const names = (tier: "free" | "plus") =>
+    orderForTier(availableProviders(), { ...base, tier }).map((p) => p.name);
+
+  // A rate-limited Groq must not send free traffic to Claude at Plus prices.
+  it("never falls back to Anthropic for free while a cheaper provider exists", () => {
+    only({ GROQ_API_KEY: "g", ANTHROPIC_API_KEY: "a", NEBIUS_API_KEY: "n" });
+    expect(names("free")).toEqual(["groq", "nebius"]);
+  });
+
+  it("still serves free from Anthropic when it is the only provider", () => {
+    only({ ANTHROPIC_API_KEY: "a" });
+    expect(names("free")).toEqual(["anthropic"]);
+  });
+
+  it("puts Claude first for Plus and keeps the rest as fallback", () => {
+    only({ GROQ_API_KEY: "g", ANTHROPIC_API_KEY: "a" });
+    expect(names("plus")).toEqual(["anthropic", "groq"]);
   });
 });

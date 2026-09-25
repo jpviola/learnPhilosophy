@@ -8,7 +8,7 @@ import { resolveAskRequest } from "~/lib/agent/context";
 import { serverT } from "~/i18n/server";
 import { resolveLocale } from "~/i18n/locale";
 import type { AskPayload, AskRequest } from "~/lib/agent/types";
-import { consumeQuotaFor } from "~/lib/billing/quota";
+import { consumeQuotaFor, refundQuotaFor } from "~/lib/billing/quota";
 import { visitorKey } from "~/lib/security/visitor";
 import { resolveIdentity } from "~/lib/billing/entitlement";
 
@@ -167,6 +167,8 @@ export async function POST(event: APIEvent) {
 
     return new Response(counted, { headers });
   } catch (err) {
+    // No stream was opened, so the learner got nothing for this question.
+    await refundQuotaFor(identity, "questions");
     const message = err instanceof Error ? err.message : "Unknown error";
     trace.end({ status: "error", error: message, inputChars });
     // No provider configured is a 503; everything else is an upstream failure.

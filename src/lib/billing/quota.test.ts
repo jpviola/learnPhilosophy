@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
-import { consumeQuota, peekQuota, resetQuotas } from "./quota";
+import { consumeQuota, peekQuota, refundQuota, resetQuotas } from "./quota";
 import { limitsFor } from "./tiers";
 
 const FREE_QUESTIONS = limitsFor("free").questionsPerDay;
@@ -73,5 +73,23 @@ describe("peekQuota", () => {
     expect(first.used).toBe(1);
     expect(second.used).toBe(1);
     expect(first.remaining).toBe(FREE_QUESTIONS - 1);
+  });
+});
+
+describe("refundQuota", () => {
+  it("gives back a unit spent on a failed call", () => {
+    consumeQuota("ip-r", "free", "questions");
+    consumeQuota("ip-r", "free", "questions");
+    refundQuota("ip-r", "questions");
+    expect(peekQuota("ip-r", "free", "questions").used).toBe(1);
+  });
+
+  it("never drives usage below zero or creates a bucket", () => {
+    refundQuota("ip-none", "questions");
+    expect(peekQuota("ip-none", "free", "questions").used).toBe(0);
+    consumeQuota("ip-z", "free", "questions");
+    refundQuota("ip-z", "questions");
+    refundQuota("ip-z", "questions");
+    expect(peekQuota("ip-z", "free", "questions").used).toBe(0);
   });
 });

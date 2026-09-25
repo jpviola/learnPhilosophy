@@ -5,8 +5,10 @@
 // but wrong for a daily quota: it collapses every anonymous visitor into one
 // bucket, so a single deployment would run out of free questions for everybody.
 //
-// A cookie gives each browser its own bucket. Clearing it resets the count —
-// but so does changing IP, and this is a free tier, not a paywall.
+// The IP comes first because the visitor can't choose it per request. The
+// cookie is client-controlled — preferring it would let a caller send a fresh
+// random `lp_visitor` with every request and get a fresh allowance each time —
+// so it is only the key when there is no IP to go on (local dev, no proxy).
 
 const VISITOR_COOKIE = "lp_visitor";
 const VISITOR_RE = /(?:^|;\s*)lp_visitor=([A-Za-z0-9_-]{8,64})(?:;|$)/;
@@ -18,16 +20,14 @@ export interface VisitorKey {
 }
 
 /**
- * A per-browser key for anonymous quota. Prefers an existing cookie, then a
- * proxy-provided IP, and only mints a new id when it has neither.
+ * A key for anonymous quota. Prefers a proxy-provided IP, then an existing
+ * cookie, and only mints a new id when it has neither.
  */
 export function visitorKey(request: Request, ipKey: string): VisitorKey {
+  if (ipKey && ipKey !== "anonymous") return { key: `ip:${ipKey}` };
+
   const existing = request.headers.get("cookie")?.match(VISITOR_RE)?.[1];
   if (existing) return { key: `visitor:${existing}` };
-
-  // A real IP is a better key than a fresh cookie: it survives a cleared
-  // browser, and behind a proxy it is what we have.
-  if (ipKey && ipKey !== "anonymous") return { key: `ip:${ipKey}` };
 
   const id = crypto.randomUUID().replace(/-/g, "").slice(0, 32);
   return {

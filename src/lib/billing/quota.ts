@@ -79,6 +79,12 @@ export function consumeQuota(key: string, tier: Tier, meter: Meter): QuotaVerdic
   return { ok: true, used: used + 1, limit, remaining: limit - used - 1 };
 }
 
+/** Gives back one unit spent by `consumeQuota` — for work that never happened. */
+export function refundQuota(key: string, meter: Meter): void {
+  const bucket = readBucket(key);
+  if (bucket && bucket.counts[meter] > 0) bucket.counts[meter] -= 1;
+}
+
 /** Test seam. */
 export function resetQuotas(): void {
   buckets.clear();
@@ -154,5 +160,32 @@ export async function consumeQuotaFor(
   } catch (err) {
     console.error("[quota] database metering failed, falling back to memory:", err);
     return consumeQuota(identity.quotaKey, tier, meter);
+  }
+}
+
+/**
+ * Undoes a `consumeQuotaFor` whose model call failed before producing anything,
+ * so a provider outage doesn't burn the learner's daily allowance. Charging
+ * first and refunding on failure (rather than charging on success) keeps the
+ * atomic guard against concurrent requests taking the last unit.
+ */
+export async function refundQuotaFor(
+  identity: { userId?: string; quotaKey: string },
+  meter: Meter
+): Promise<void> {
+  if (!identity.userId || !databaseConfigured()) {
+    refundQuota(identity.quotaKey, meter);
+    return;
+  }
+  try {
+    await sql()`
+      update usage_counters set count = count - 1
+      where user_id = ${identity.userId} and day = current_date and meter = ${meter}
+        and count > 0
+    `;
+  } catch (err) {
+    // The consume may itself have fallen back to memory; refund there too.
+    console.error("[quota] database refund failed:", err);
+    refundQuota(identity.quotaKey, meter);
   }
 }
