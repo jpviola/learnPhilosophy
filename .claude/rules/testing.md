@@ -11,17 +11,11 @@ Vitest is wired up. The gates, in the order CI runs them:
 `.github/workflows/ci.yml` runs all four on push and PR. No API key is needed:
 every test is offline.
 
-## What is covered
+## Coverage notes (see `*.test.ts` for the full set)
 
-- `security/output-filter` — the `<think>` stripper, including every possible
-  chunk boundary (the tag can be split across stream chunks).
-- `security/input-guard` — limits, slug validation, history caps, rate-limit
-  window (fake timers).
 - `lib/retrieval` — chunking and ranking. **The CRLF regression lives here**: the
   topic files use CRLF, and splitting on `/\n{2,}/` alone silently collapsed each
   document into one passage, so retrieval returned whole files and did nothing.
-- `agent/conversation` — history trimming and rejection of malformed turns.
-- `agent/router` — greeting / navigation / question intent.
 - `evals/golden.test.ts` — the retrieval-grounding eval, offline. This is the
   CI-safe twin of `npm run eval` (which needs a running dev server).
 

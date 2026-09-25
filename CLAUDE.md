@@ -6,8 +6,6 @@ nothing about philosophy *or* AI — favor clarity and friendliness over jargon.
 
 ## How to run
 
-- `npm run dev` — dev server at http://localhost:3000
-- `npm run build` (Vite + Nitro → `.output/`) then `npm start` — production
 - Needs at least one LLM provider key. `.env` is read by the **dev server only**;
   in production they must be real environment variables (see `.env.example`).
 - Framework config lives in `vite.config.ts` (SolidStart v2 dropped
@@ -37,41 +35,19 @@ composable layers — keep it that way:
 
 ## Compiled knowledge base
 
-Sources live in `raw/`; the `knowledge-compiler` agent (`.claude/agents/`) compiles
-them into topics in `src/content/topics/` (which feed the ontology + graph + tutor
-RAG). `npm run knowledge` regenerates the master index `src/content/topics/_index.md`
-(skipped by the content loader), the metadata `src/content/topics-meta.json`, and
-`outputs/health-check-*.md` flagging broken `relatedTopics`, orphans, and missing
-frontmatter. **Run it after any topic change** — a topic is invisible to the app
-until it is in `topics-meta.json` — and fix what it flags. See
-`docs/knowledge-base.md`.
+**Run `npm run knowledge` after any topic change** — a topic is invisible to the
+app until it is in `src/content/topics-meta.json`. Workflow details:
+`src/content/CLAUDE.md`.
 
 Metadata (`lib/content.ts`, from that JSON) is client-safe; markdown bodies live in
-`lib/content-body.ts` and are **server-only** — importing them from a component puts
-the whole corpus in the browser bundle. Pages get a body via a server function.
+`lib/content-body.ts` and are **server-only** — importing them (or anything that
+does: `agent/tools/registry.ts`, `retrieval/corpus.ts`) from a component puts the
+whole corpus in the browser bundle. Pages get a body via a server function.
 
 ## Roadmap context
 
-The project follows a 9-layer production-AI plan. Done: Phase 0 (modular pipeline,
-output filter, input guard, locale-aware answers, honest metrics), Phase 1 (full
-i18n es/en/pt/it/fr), Phase 2 (Socratic tutoring + difficulty levels + learner
-memory + global chatbar), Phase 3 (lexical retrieval, eval harness, observability
-+ cost), Phase 4 (deterministic agent tools, learning paths, quizzes). All nine
-layers are now present; remaining work is upgrading internals (embedding
-retrieval, LLM function-calling, LLM-judge evals). See `docs/architecture.md`.
-
-## Agent tools (Phase 4)
-
-- `lib/agent/tools/registry.ts` — the tools the tutor can call: `search_topics`,
-  `get_topic_content` (reads a topic's relevant passages — this is what lets the
-  agent answer from the library instead of from memory), `get_related_topics`,
-  `build_learning_path`. Server-only: it reads markdown bodies.
-- `lib/agent/tools/topic-tools.ts` — `getRelatedTopics`, `buildLearningPath` over
-  the topic graph + ontology.
-- `lib/agent/quiz.ts` — deterministic MCQ generation (no randomness → SSR-safe).
-- Rendered by `components/{LearningPath,Quiz}.tsx` on the topic page.
-- Keep these functions pure and deterministic; they're the seam for LLM
-  function-calling later.
+Roadmap and phase history: `docs/architecture.md`. Agent-tool conventions:
+`src/lib/agent/CLAUDE.md`.
 
 ## New layers (Phase 3)
 
@@ -79,15 +55,13 @@ retrieval, LLM function-calling, LLM-judge evals). See `docs/architecture.md`.
   topic (the pipeline trims large bodies to the top-k passages) and `corpus.ts`
   across the whole library (grounds the global chat bar, which has no slug).
   Keep the `retrieve` / `searchCorpus` contracts stable so embeddings can replace
-  the internals later. `corpus.ts` is server-only — it reads markdown bodies.
+  the internals later.
 - `lib/observability/{tracer,cost}` — one structured JSON log line per request.
 - `evals/golden.json` + `src/routes/api/eval.ts` + `npm run eval` — retrieval
   grounding eval, no LLM key required.
 
 ## Verifying changes
 
-`npm run typecheck` (must pass clean) and `npm test` (Vitest, offline, no API key)
-are the gates; `.github/workflows/ci.yml` runs both plus a knowledge-base sync
-check and the build. For prompt/pipeline/retrieval changes, also run
-`npm run eval` against a dev server. Manual answer-quality rubric lives in
-`EVALS.md`. See `.claude/rules/testing.md` for what is covered.
+Gates are in `.claude/rules/testing.md`. For prompt/pipeline/retrieval changes,
+also run `npm run eval` against a dev server; the manual answer-quality rubric
+lives in `EVALS.md`.
