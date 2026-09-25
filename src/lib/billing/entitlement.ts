@@ -19,8 +19,12 @@ export interface Identity {
   subscriptionActive: boolean;
 }
 
-/** Better Auth stores its session token in this cookie. */
-const SESSION_COOKIE = /(?:^|;\s*)(?:__Secure-)?better-auth\.session_token=([^;]+)/;
+/**
+ * Neon Auth's session cookie (`NEON_AUTH_SESSION_COOKIE_NAME`), re-issued on
+ * this origin by the /api/auth proxy. Not Better Auth's default
+ * `better-auth.session_token` — Neon prefixes its own.
+ */
+const SESSION_COOKIE = /(?:^|;\s*)__Secure-neon-auth\.session_token=([^;]+)/;
 
 /** Exported for tests: pulls the session token out of a Cookie header. */
 export function sessionTokenFromCookie(cookie: string | null): string | undefined {

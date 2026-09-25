@@ -53,9 +53,11 @@ export function authConfigured(): boolean {
 
 async function auth() {
   if (!client) {
-    const url = import.meta.env.VITE_NEON_AUTH_URL;
-    if (!url) throw new Error("VITE_NEON_AUTH_URL is not set — accounts are unavailable.");
-    client = await makeClient(url);
+    if (!authConfigured()) throw new Error("VITE_NEON_AUTH_URL is not set — accounts are unavailable.");
+    // Through the same-origin proxy (routes/api/auth), never Neon's host
+    // directly: the session cookie has to live on this origin for the server
+    // to see who is asking.
+    client = await makeClient(`${window.location.origin}/api/auth`);
   }
   return client;
 }

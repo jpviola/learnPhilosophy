@@ -161,9 +161,15 @@ for Lemon Squeezy — so the webhook will know whose plan to activate.
 The plan is resolved by `lib/billing/entitlement.ts` from the request's session,
 not from the request body. One query joins `neon_auth.session` → `neon_auth.user`
 → `subscriptions`, so a browser can no longer claim `"plus"`: the payload field
-is still accepted by the guard and then ignored. Verified end to end — an
-anonymous caller sending `tier: "plus"` is answered by Groq as free; the same
-question with a subscriber's session cookie is answered by Claude.
+is still accepted by the guard and then ignored. An anonymous caller sending
+`tier: "plus"` is answered by Groq as free.
+
+The browser reaches Neon Auth through a same-origin proxy,
+`routes/api/auth/[...path].ts` (Neon's `handleAuthProxyRequest`). Talking to
+`*.neonauth.*.neon.tech` directly leaves the session cookie on Neon's host,
+where /api/me and /api/ask never see it — every signed-in learner would be
+served as anonymous. Through the proxy, the `__Secure-neon-auth.session_token`
+cookie lives on this origin. It needs `NEON_AUTH_COOKIE_SECRET` (32+ chars).
 
 A subscription entitles its owner only while `status = 'active'` *and* the paid
 period hasn't lapsed (`isEntitled`). That covers both directions: cancelling
