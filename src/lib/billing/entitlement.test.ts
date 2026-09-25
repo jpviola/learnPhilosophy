@@ -76,9 +76,22 @@ describe("isEntitled", () => {
     );
   });
 
-  // ...and its mirror image: cancelling should not cut access mid-month.
-  it("refuses a cancelled row even inside the period", () => {
+  // ...and its mirror image: cancelling should not cut access mid-month. The
+  // providers report a cancellation the moment it is requested, not when the
+  // paid period runs out.
+  it("keeps Plus for a cancelled row until its paid period ends", () => {
     expect(isEntitled({ tier: "plus", status: "canceled", current_period_end: FUTURE }, NOW)).toBe(
+      true
+    );
+    expect(isEntitled({ tier: "plus", status: "canceled", current_period_end: PAST }, NOW)).toBe(
+      false
+    );
+  });
+
+  // Unlike an active row, a cancelled one with no recorded end has nothing
+  // left that it paid for.
+  it("refuses a cancelled row with no period end", () => {
+    expect(isEntitled({ tier: "plus", status: "canceled", current_period_end: null }, NOW)).toBe(
       false
     );
   });

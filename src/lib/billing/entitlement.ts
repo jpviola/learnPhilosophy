@@ -51,11 +51,15 @@ export function isEntitled(
   row: { tier: string | null; status: string | null; current_period_end: string | null },
   now: Date = new Date()
 ): boolean {
-  if (row.tier !== "plus" || row.status !== "active") return false;
+  if (row.tier !== "plus") return false;
+  const inPeriod = row.current_period_end
+    ? new Date(row.current_period_end).getTime() > now.getTime()
+    : undefined;
   // A plan cancelled mid-month keeps working until the period it paid for ends;
   // an active plan whose period lapsed does not.
-  if (!row.current_period_end) return true;
-  return new Date(row.current_period_end).getTime() > now.getTime();
+  if (row.status === "active") return inPeriod ?? true;
+  if (row.status === "canceled") return inPeriod ?? false;
+  return false;
 }
 
 interface SessionRow {
@@ -138,7 +142,20 @@ export async function grantSubscription(input: {
       provider = excluded.provider,
       provider_subscription_id = excluded.provider_subscription_id,
       currency = excluded.currency,
-      current_period_end = excluded.current_period_end,
+      -- A cancellation that doesn't say when it ends keeps the stored end: the
+      -- month already paid for is not taken back.
+      current_period_end = case
+        when excluded.status = 'active' then excluded.current_period_end
+        else coalesce(excluded.current_period_end, subscriptions.current_period_end)
+      end,
       updated_at = now()
+    -- A user can hold more than one subscription (they paid in pesos, cancelled,
+    -- then paid in dollars). An event about another subscription must not
+    -- demote the one currently paying.
+    where excluded.status = 'active'
+       or (subscriptions.provider is not distinct from excluded.provider
+           and subscriptions.provider_subscription_id is not distinct from excluded.provider_subscription_id)
+       or subscriptions.status not in ('active', 'canceled')
+       or subscriptions.current_period_end <= now()
   `;
 }

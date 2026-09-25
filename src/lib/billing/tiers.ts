@@ -3,9 +3,9 @@
 //
 // Entitlement is enforced server-side: `billing/entitlement.ts` resolves the
 // tier from the session and the `subscriptions` row, and the `tier` field in a
-// request body is ignored. What is still missing is the payment webhook that
-// writes that row — until it exists, `grantSubscription` has no caller and the
-// checkout links are unset, so the UI says payment isn't live.
+// request body is ignored. The row is written by the payment webhooks
+// (`billing/webhooks`); while the checkout links are unset, the UI says payment
+// isn't live.
 
 export const TIERS = ["free", "plus"] as const;
 export type Tier = (typeof TIERS)[number];

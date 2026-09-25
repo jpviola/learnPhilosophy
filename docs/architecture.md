@@ -149,12 +149,39 @@ global chat bar, on demand or by itself when the day's allowance runs out.
 Prices live in `tiers.ts` (ARS and USD, with the launch discount written out
 rather than computed, and a test asserting the two agree).
 
-**What is still missing is the payment webhook.** Accounts and entitlement are
-done (below); nothing yet writes a `subscriptions` row, so `grantSubscription`
-has no caller and the checkout URLs are unset. The UI says payment isn't live
-rather than pretending to take money. The checkout link already carries the
-account id — `external_reference` for Mercado Pago, `checkout[custom][user_id]`
-for Lemon Squeezy — so the webhook will know whose plan to activate.
+### Payment webhooks
+
+`POST /api/webhooks/mercadopago` and `POST /api/webhooks/lemonsqueezy` are the
+only way anyone becomes Plus (`lib/billing/webhooks/handler.ts`). Each request:
+
+1. **Signature.** Mercado Pago's `x-signature` (HMAC of `id;request-id;ts`) or
+   Lemon Squeezy's `X-Signature` (HMAC of the raw body). No valid signature, no
+   database or API access at all.
+2. **Duplicate check** against `payment_events`.
+3. **State from the provider's API**, never from the payload: the notification
+   only says *which* subscription changed. Replayed or out-of-order deliveries
+   can therefore only re-apply the current truth.
+4. **Plan check.** A Mercado Pago preapproval must be monthly, in ARS, at no less
+   than the launch price; a Lemon Squeezy subscription must be
+   `LEMONSQUEEZY_VARIANT_ID` when that is set. Anything else is recorded and
+   never granted.
+5. **Account.** The id the checkout carried (`external_reference` /
+   `checkout[custom][user_id]`), else a payer email matching exactly one account.
+   No match is recorded with a null user, for manual reconciliation.
+6. `grantSubscription`, then the event is recorded. Recording comes last so a
+   failure anywhere answers 5xx and the provider's retry is not mistaken for a
+   duplicate.
+
+Active plans run to the next charge date plus `RENEWAL_GRACE_DAYS`, so a failed
+renewal lapses on its own even if no webhook ever arrives. A cancellation keeps
+the paid-through date; an event about a *different* subscription of the same
+user never demotes one that is still paying.
+
+Still to do before charging: create the plan/product in each provider, set the
+`VITE_CHECKOUT_URL_*` links and the webhook secrets/keys (see `.env.example`),
+and confirm with a real test purchase that Mercado Pago's checkout link carries
+`external_reference` through to the preapproval — if it doesn't, activation
+depends on the payer's Mercado Pago email matching their account email.
 
 ### Accounts and server-side entitlement
 
@@ -171,10 +198,10 @@ where /api/me and /api/ask never see it — every signed-in learner would be
 served as anonymous. Through the proxy, the `__Secure-neon-auth.session_token`
 cookie lives on this origin. It needs `NEON_AUTH_COOKIE_SECRET` (32+ chars).
 
-A subscription entitles its owner only while `status = 'active'` *and* the paid
-period hasn't lapsed (`isEntitled`). That covers both directions: cancelling
-mid-month keeps access until the period ends, and a stale "active" row whose
-period passed does not keep giving away Claude.
+A subscription entitles its owner while its paid period hasn't lapsed and its
+status is `active` or `canceled` (`isEntitled`). That covers both directions:
+cancelling mid-month keeps access until the period ends, and a stale "active" row
+whose period passed does not keep giving away Claude.
 
 Usage is metered in `usage_counters` for signed-in users — durable across
 restarts and instances, incremented with an atomic upsert so two concurrent
