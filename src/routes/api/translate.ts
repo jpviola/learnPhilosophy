@@ -16,7 +16,7 @@ function json(body: unknown, status = 200) {
 }
 
 export async function POST(event: APIEvent) {
-  const limit = rateLimit(clientKey(event.request));
+  const limit = rateLimit(clientKey(event.request, event.clientAddress));
   if (!limit.ok) return json({ error: "Too many requests" }, 429);
 
   let payload: { slug?: string; locale?: string; tier?: string };
@@ -45,7 +45,7 @@ export async function POST(event: APIEvent) {
   // the in-process cache costs nothing, and the free tier is small enough
   // (2/day) that charging for cache hits would cut people off for re-reading a
   // page they already opened.
-  const identity = await resolveIdentity(event.request, visitorKey(event.request, clientKey(event.request)).key);
+  const identity = await resolveIdentity(event.request, visitorKey(event.request, clientKey(event.request, event.clientAddress)));
   const allowance = await peekQuotaFor(identity, identity.tier, "translations");
   if (!allowance.ok) {
     return json(

@@ -163,10 +163,14 @@ only way anyone becomes Plus (`lib/billing/webhooks/handler.ts`). Each request:
    can therefore only re-apply the current truth.
 4. **Plan check.** A Mercado Pago preapproval must be monthly, in ARS, at no less
    than the launch price; a Lemon Squeezy subscription must be
-   `LEMONSQUEEZY_VARIANT_ID` when that is set. Anything else is recorded and
-   never granted.
+   `LEMONSQUEEZY_VARIANT_ID`, which is required (the webhook answers 503
+   without it, since otherwise any product in the store would grant Plus).
+   Anything else is recorded and never granted.
 5. **Account.** The id the checkout carried (`external_reference` /
-   `checkout[custom][user_id]`), else a payer email matching exactly one account.
+   `checkout[custom][user_id]`), else a payer email matching exactly one
+   account whose email is verified. Unverified addresses never match: anyone
+   can sign up under someone else's email. While verification is off, a payment
+   without a user id is always recorded as unmatched.
    No match is recorded with a null user, for manual reconciliation.
 6. `grantSubscription`, then the event is recorded. Recording comes last so a
    failure anywhere answers 5xx and the provider's retry is not mistaken for a
@@ -207,6 +211,16 @@ Usage is metered in `usage_counters` for signed-in users — durable across
 restarts and instances, incremented with an atomic upsert so two concurrent
 requests can't both spend the last unit. Anonymous visitors keep the in-memory
 counter, which resets on deploy; that is the best available without an identity.
+They are counted per `lp_visitor` cookie, so learners behind one campus NAT or
+carrier CGNAT each get their own allowance, and each IP is capped at
+`ANON_IP_CEILING_MULTIPLIER` times the free allowance, because the cookie is
+client-controlled. The IP comes from `clientKey`, which trusts X-Forwarded-For
+only as far as `TRUSTED_PROXY_HOPS` says a proxy wrote it, and otherwise uses
+the socket address.
+
+A refund (a model call that failed before streaming) undoes the exact charge
+`consumeQuotaFor` reports, meaning the same store and the same day, so a charge that
+fell back to memory never comes off the database counter.
 
 If `DATABASE_URL` is unset the app still runs: everyone is free, and metering
 falls back to memory. A database outage degrades the same way rather than taking

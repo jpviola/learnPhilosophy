@@ -1,5 +1,13 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { guardRequest, rateLimit, clientKey, LIMITS } from "./input-guard";
+import {
+  guardRequest,
+  rateLimit,
+  clientKey,
+  trustedProxyHops,
+  trackedKeyCount,
+  MAX_TRACKED_KEYS,
+  LIMITS,
+} from "./input-guard";
 
 const valid = { question: "¿Qué es la virtud para Aristóteles?" };
 
@@ -53,7 +61,7 @@ describe("guardRequest", () => {
     }
   );
 
-  it.each(["kant", "el-concepto-de-la-filosofia", "stoicism", "topic123"])(
+  it.each(["kant", "concepto-de-la-filosofia", "stoicism", "topic123"])(
     "accepts the well-formed slug %j",
     (slug) => {
       expect(guardRequest({ ...valid, slug }).ok).toBe(true);
@@ -120,6 +128,23 @@ describe("rateLimit", () => {
     expect(rateLimit(b).ok).toBe(true);
   });
 
+  // Every key in a flood is inside its window, so sweeping expired windows
+  // frees nothing; the cap has to hold anyway.
+  it("never tracks more than the cap, even when no window has expired", () => {
+    for (let i = 0; i < MAX_TRACKED_KEYS + 500; i++) rateLimit(`flood-${i}`);
+    expect(trackedKeyCount()).toBeLessThanOrEqual(MAX_TRACKED_KEYS);
+  });
+
+  it("evicts the least recently seen client first", () => {
+    const regular = `regular-${Math.random()}`;
+    for (let i = 0; i < 20; i++) rateLimit(regular);
+    for (let i = 0; i < MAX_TRACKED_KEYS + 500; i++) {
+      rateLimit(`flood2-${i}`);
+      if (i % 1000 === 0) rateLimit(regular);
+    }
+    expect(rateLimit(regular).ok).toBe(false);
+  });
+
   it("lets the window slide", () => {
     vi.useFakeTimers();
     const key = `window-${Math.random()}`;
@@ -132,17 +157,53 @@ describe("rateLimit", () => {
 });
 
 describe("clientKey", () => {
-  it("prefers the first x-forwarded-for hop", () => {
-    const req = new Request("https://x/", {
-      headers: { "x-forwarded-for": "203.0.113.7, 10.0.0.1" },
-    });
-    expect(clientKey(req)).toBe("203.0.113.7");
+  const forwarded = (xff: string) => new Request("https://x/", { headers: { "x-forwarded-for": xff } });
+
+  // With no trusted proxy, every forwarding header came from the client itself:
+  // a script could send a random X-Forwarded-For per request and get a fresh
+  // rate-limit window and free allowance each time.
+  it("ignores forwarding headers when no proxy is trusted", () => {
+    expect(clientKey(forwarded("203.0.113.7"), "198.51.100.9", 0)).toBe("198.51.100.9");
+    const realIp = new Request("https://x/", { headers: { "x-real-ip": "203.0.113.7" } });
+    expect(clientKey(realIp, "198.51.100.9", 0)).toBe("198.51.100.9");
   });
 
-  it("falls back to x-real-ip, then to a constant", () => {
-    expect(clientKey(new Request("https://x/", { headers: { "x-real-ip": "198.51.100.4" } }))).toBe(
-      "198.51.100.4"
-    );
-    expect(clientKey(new Request("https://x/"))).toBe("anonymous");
+  // A proxy appends the address it saw, so the client controls everything to
+  // the left of it. One trusted hop means the right-most entry.
+  it("takes the entry the trusted proxy appended, not the client's", () => {
+    expect(clientKey(forwarded("6.6.6.6, 203.0.113.7"), "10.0.0.2", 1)).toBe("203.0.113.7");
+    expect(clientKey(forwarded("6.6.6.6, 203.0.113.7, 10.0.0.5"), "10.0.0.2", 2)).toBe("203.0.113.7");
+  });
+
+  it("uses the left-most entry when there are fewer entries than trusted hops", () => {
+    expect(clientKey(forwarded("203.0.113.7"), "10.0.0.2", 2)).toBe("203.0.113.7");
+  });
+
+  it("falls back to x-real-ip behind a trusted proxy, then to the socket", () => {
+    const realIp = new Request("https://x/", { headers: { "x-real-ip": "198.51.100.4" } });
+    expect(clientKey(realIp, "10.0.0.2", 1)).toBe("198.51.100.4");
+    expect(clientKey(new Request("https://x/"), "10.0.0.2", 1)).toBe("10.0.0.2");
+  });
+
+  it("falls back to a constant when it knows nothing", () => {
+    expect(clientKey(new Request("https://x/"), undefined, 0)).toBe("anonymous");
+  });
+});
+
+describe("trustedProxyHops", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("defaults to trusting no proxy", () => {
+    vi.stubEnv("TRUSTED_PROXY_HOPS", "");
+    expect(trustedProxyHops()).toBe(0);
+  });
+
+  it("reads a non-negative integer and rejects anything else", () => {
+    vi.stubEnv("TRUSTED_PROXY_HOPS", "2");
+    expect(trustedProxyHops()).toBe(2);
+    vi.stubEnv("TRUSTED_PROXY_HOPS", "-1");
+    expect(trustedProxyHops()).toBe(0);
+    vi.stubEnv("TRUSTED_PROXY_HOPS", "one");
+    expect(trustedProxyHops()).toBe(0);
   });
 });

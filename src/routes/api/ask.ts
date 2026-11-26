@@ -49,7 +49,7 @@ function json(body: unknown, status: number) {
 
 export async function POST(event: APIEvent) {
   // Rate limit before doing any work.
-  const limit = rateLimit(clientKey(event.request));
+  const limit = rateLimit(clientKey(event.request, event.clientAddress));
   if (!limit.ok) {
     return new Response(
       JSON.stringify({ error: "Too many requests. Please slow down." }),
@@ -81,8 +81,8 @@ export async function POST(event: APIEvent) {
   // The plan comes from the session and the subscription row — never from the
   // request body. `payload.tier` is accepted by the guard and then ignored, so
   // an older client sending it changes nothing.
-  const visitor = visitorKey(event.request, clientKey(event.request));
-  const identity = await resolveIdentity(event.request, visitor.key);
+  const visitor = visitorKey(event.request, clientKey(event.request, event.clientAddress));
+  const identity = await resolveIdentity(event.request, visitor);
   const tier = identity.tier;
 
   const trace = startTrace("ask");
@@ -168,7 +168,7 @@ export async function POST(event: APIEvent) {
     return new Response(counted, { headers });
   } catch (err) {
     // No stream was opened, so the learner got nothing for this question.
-    await refundQuotaFor(identity, "questions");
+    await refundQuotaFor(identity, "questions", quota.charge);
     const message = err instanceof Error ? err.message : "Unknown error";
     trace.end({ status: "error", error: message, inputChars });
     // No provider configured is a 503; everything else is an upstream failure.

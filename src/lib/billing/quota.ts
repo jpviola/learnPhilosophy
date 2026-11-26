@@ -48,41 +48,75 @@ function writableBucket(key: string): Bucket {
   return fresh;
 }
 
+/**
+ * Where a unit was spent, so a refund undoes exactly that charge — not a
+ * different store, and not a different day's counter.
+ */
+export type Charge =
+  | { store: "db"; day: string }
+  | { store: "memory"; day: string; keys: string[] };
+
 export interface QuotaVerdict {
   ok: boolean;
   used: number;
   limit: number;
   remaining: number;
+  /** Present when a unit was spent. */
+  charge?: Charge;
 }
+
+/**
+ * Anonymous visitors are counted per `lp_visitor` cookie, so learners sharing a
+ * campus network or a carrier's CGNAT each get their own allowance. The cookie
+ * is client-controlled, so each IP is also capped at this many times the free
+ * allowance: a script that sends a fresh cookie per request stops there.
+ */
+export const ANON_IP_CEILING_MULTIPLIER = 10;
 
 function limitFor(tier: Tier, meter: Meter): number {
   const limits = limitsFor(tier);
   return meter === "questions" ? limits.questionsPerDay : limits.translationsPerDay;
 }
 
+function verdictFor(used: number, limit: number): QuotaVerdict {
+  return { ok: used < limit, used, limit, remaining: Math.max(0, limit - used) };
+}
+
 /** Reads usage without spending any — and without creating a bucket. */
 export function peekQuota(key: string, tier: Tier, meter: Meter): QuotaVerdict {
-  const limit = limitFor(tier, meter);
-  const used = readBucket(key)?.counts[meter] ?? 0;
-  return { ok: used < limit, used, limit, remaining: Math.max(0, limit - used) };
+  return verdictFor(readBucket(key)?.counts[meter] ?? 0, limitFor(tier, meter));
+}
+
+/** Spends one unit against `limit`, or nothing. Returns the new count, or undefined if refused. */
+function spend(key: string, limit: number, meter: Meter): number | undefined {
+  const bucket = writableBucket(key);
+  if (bucket.counts[meter] >= limit) return undefined;
+  bucket.counts[meter] += 1;
+  return bucket.counts[meter];
 }
 
 /** Spends one unit if the quota allows it. Returns the verdict either way. */
 export function consumeQuota(key: string, tier: Tier, meter: Meter): QuotaVerdict {
   const limit = limitFor(tier, meter);
-  const bucket = writableBucket(key);
-  const used = bucket.counts[meter];
-  if (used >= limit) {
-    return { ok: false, used, limit, remaining: 0 };
-  }
-  bucket.counts[meter] = used + 1;
-  return { ok: true, used: used + 1, limit, remaining: limit - used - 1 };
+  const used = spend(key, limit, meter);
+  if (used === undefined) return { ok: false, used: limit, limit, remaining: 0 };
+  return {
+    ok: true,
+    used,
+    limit,
+    remaining: Math.max(0, limit - used),
+    charge: { store: "memory", day: today(), keys: [key] },
+  };
 }
 
-/** Gives back one unit spent by `consumeQuota` — for work that never happened. */
-export function refundQuota(key: string, meter: Meter): void {
-  const bucket = readBucket(key);
-  if (bucket && bucket.counts[meter] > 0) bucket.counts[meter] -= 1;
+/**
+ * Gives back one unit spent by `consumeQuota` — for work that never happened.
+ * Only `day`'s counter is touched: a unit charged before midnight must not come
+ * off the next day's count.
+ */
+export function refundQuota(key: string, meter: Meter, day: string = today()): void {
+  const bucket = buckets.get(key);
+  if (bucket && bucket.day === day && bucket.counts[meter] > 0) bucket.counts[meter] -= 1;
 }
 
 /** Test seam. */
@@ -90,16 +124,51 @@ export function resetQuotas(): void {
   buckets.clear();
 }
 
+// ── Anonymous visitors, under the per-IP ceiling ─────────────
+
+export interface QuotaIdentity {
+  userId?: string;
+  quotaKey: string;
+  /** Anonymous only: the IP key whose ceiling also applies. */
+  ceilingKey?: string;
+}
+
+function ipCeiling(tier: Tier, meter: Meter): number {
+  return limitFor(tier, meter) * ANON_IP_CEILING_MULTIPLIER;
+}
+
+function peekMemory(identity: QuotaIdentity, tier: Tier, meter: Meter): QuotaVerdict {
+  const own = peekQuota(identity.quotaKey, tier, meter);
+  if (!identity.ceilingKey || !own.ok) return own;
+  const ipUsed = readBucket(identity.ceilingKey)?.counts[meter] ?? 0;
+  return ipUsed < ipCeiling(tier, meter) ? own : { ...own, ok: false, remaining: 0 };
+}
+
+function consumeMemory(identity: QuotaIdentity, tier: Tier, meter: Meter): QuotaVerdict {
+  const own = consumeQuota(identity.quotaKey, tier, meter);
+  if (!own.ok || !identity.ceilingKey) return own;
+
+  if (spend(identity.ceilingKey, ipCeiling(tier, meter), meter) === undefined) {
+    // The IP is spent: the visitor's own unit must not be charged for a refusal.
+    refundQuota(identity.quotaKey, meter);
+    return { ok: false, used: own.limit, limit: own.limit, remaining: 0 };
+  }
+  return {
+    ...own,
+    charge: { store: "memory", day: today(), keys: [identity.quotaKey, identity.ceilingKey] },
+  };
+}
+
 // ── Durable counters, for signed-in users ────────────────────
 
-/** Reads a signed-in user's usage without spending any. */
+/** Reads usage without spending any. */
 export async function peekQuotaFor(
-  identity: { userId?: string; quotaKey: string },
+  identity: QuotaIdentity,
   tier: Tier,
   meter: Meter
 ): Promise<QuotaVerdict> {
   if (!identity.userId || !databaseConfigured()) {
-    return peekQuota(identity.quotaKey, tier, meter);
+    return peekMemory(identity, tier, meter);
   }
 
   const limit = limitFor(tier, meter);
@@ -109,11 +178,10 @@ export async function peekQuotaFor(
       where user_id = ${identity.userId} and day = current_date and meter = ${meter}
     `) as unknown as { count: number }[];
 
-    const used = rows[0]?.count ?? 0;
-    return { ok: used < limit, used, limit, remaining: Math.max(0, limit - used) };
+    return verdictFor(rows[0]?.count ?? 0, limit);
   } catch (err) {
     console.error("[quota] database read failed, falling back to memory:", err);
-    return peekQuota(identity.quotaKey, tier, meter);
+    return peekMemory(identity, tier, meter);
   }
 }
 
@@ -123,15 +191,16 @@ export async function peekQuotaFor(
  * an in-memory read-then-write can.
  *
  * Falls back to the in-memory counter if the database is unreachable: a metering
- * outage should slow nobody down, and the rate limiter still applies.
+ * outage should slow nobody down, and the rate limiter still applies. The
+ * verdict's `charge` records which store was used, for `refundQuotaFor`.
  */
 export async function consumeQuotaFor(
-  identity: { userId?: string; quotaKey: string },
+  identity: QuotaIdentity,
   tier: Tier,
   meter: Meter
 ): Promise<QuotaVerdict> {
   if (!identity.userId || !databaseConfigured()) {
-    return consumeQuota(identity.quotaKey, tier, meter);
+    return consumeMemory(identity, tier, meter);
   }
 
   const limit = limitFor(tier, meter);
@@ -147,19 +216,19 @@ export async function consumeQuotaFor(
       on conflict (user_id, day, meter)
       do update set count = usage_counters.count + 1
       where usage_counters.count < ${limit}
-      returning count
-    `) as unknown as { count: number }[];
+      returning count, day::text as day
+    `) as unknown as { count: number; day: string }[];
 
     if (rows.length > 0) {
-      const used = rows[0].count;
-      return { ok: true, used, limit, remaining: Math.max(0, limit - used) };
+      const { count: used, day } = rows[0];
+      return { ok: true, used, limit, remaining: Math.max(0, limit - used), charge: { store: "db", day } };
     }
 
     // Nothing was updated: the allowance is already spent.
     return { ok: false, used: limit, limit, remaining: 0 };
   } catch (err) {
     console.error("[quota] database metering failed, falling back to memory:", err);
-    return consumeQuota(identity.quotaKey, tier, meter);
+    return consumeMemory(identity, tier, meter);
   }
 }
 
@@ -168,24 +237,30 @@ export async function consumeQuotaFor(
  * so a provider outage doesn't burn the learner's daily allowance. Charging
  * first and refunding on failure (rather than charging on success) keeps the
  * atomic guard against concurrent requests taking the last unit.
+ *
+ * Takes the verdict's `charge`, so the unit goes back to the store and the day
+ * it was taken from — never to a database counter it wasn't charged against.
  */
 export async function refundQuotaFor(
-  identity: { userId?: string; quotaKey: string },
-  meter: Meter
+  identity: QuotaIdentity,
+  meter: Meter,
+  charge: Charge | undefined
 ): Promise<void> {
-  if (!identity.userId || !databaseConfigured()) {
-    refundQuota(identity.quotaKey, meter);
+  if (!charge) return;
+  if (charge.store === "memory") {
+    for (const key of charge.keys) refundQuota(key, meter, charge.day);
     return;
   }
+  if (!identity.userId) return;
   try {
     await sql()`
       update usage_counters set count = count - 1
-      where user_id = ${identity.userId} and day = current_date and meter = ${meter}
+      where user_id = ${identity.userId} and day = ${charge.day}::date and meter = ${meter}
         and count > 0
     `;
   } catch (err) {
-    // The consume may itself have fallen back to memory; refund there too.
+    // The unit stays spent: one lost question is better than a refund to a
+    // counter it was never charged against.
     console.error("[quota] database refund failed:", err);
-    refundQuota(identity.quotaKey, meter);
   }
 }

@@ -11,7 +11,7 @@ const db = vi.hoisted(() => ({
   queries: [] as { text: string; values: unknown[] }[],
   seenEvent: false,
   usersById: new Set<string>(),
-  usersByEmail: new Map<string, string[]>(),
+  usersByEmail: new Map<string, { id: string; verified: boolean }[]>(),
 }));
 
 vi.mock("~/lib/db", () => ({
@@ -25,8 +25,9 @@ vi.mock("~/lib/db", () => ({
       return Promise.resolve(db.usersById.has(id) ? [{ id }] : []);
     }
     if (text.includes("lower(email)")) {
-      const ids = db.usersByEmail.get(String(values[0]).toLowerCase()) ?? [];
-      return Promise.resolve(ids.map((id) => ({ id })));
+      const users = db.usersByEmail.get(String(values[0]).toLowerCase()) ?? [];
+      const onlyVerified = text.includes('"emailVerified" = true');
+      return Promise.resolve(users.filter((u) => u.verified || !onlyVerified).map(({ id }) => ({ id })));
     }
     return Promise.resolve([]);
   },
@@ -40,6 +41,7 @@ const ENV = {
   MERCADOPAGO_ACCESS_TOKEN: "APP_USR-token",
   LEMONSQUEEZY_WEBHOOK_SECRET: LS_SECRET,
   LEMONSQUEEZY_API_KEY: "ls-api-key",
+  LEMONSQUEEZY_VARIANT_ID: "44444",
 };
 
 let apiResponse: { status: number; body: unknown };
@@ -159,15 +161,29 @@ describe("handlePaymentWebhook — Mercado Pago", () => {
 
   it("falls back to the payer's email when the reference matches no account", async () => {
     apiResponse = { status: 200, body: preapproval({ external_reference: null }) };
-    db.usersByEmail.set("learner@example.com", ["user-uuid-9"]);
+    db.usersByEmail.set("learner@example.com", [{ id: "user-uuid-9", verified: true }]);
     const res = await handlePaymentWebhook("mercadopago", mercadoPagoRequest(), NOW);
     expect(await res.json()).toEqual({ ok: true, outcome: "active" });
     expect(subscriptionWrites()[0].values[0]).toBe("user-uuid-9");
   });
 
+  // Anyone can sign up under someone else's address while verification is off;
+  // matching on it would hand the payer's Plus to whoever registered it first.
+  it("never matches a payment to an unverified email", async () => {
+    apiResponse = { status: 200, body: preapproval({ external_reference: null }) };
+    db.usersByEmail.set("learner@example.com", [{ id: "squatter", verified: false }]);
+    const res = await handlePaymentWebhook("mercadopago", mercadoPagoRequest(), NOW);
+    expect(await res.json()).toEqual({ ok: true, outcome: "unmatched" });
+    expect(subscriptionWrites()).toHaveLength(0);
+    expect(eventWrites()[0].values[3]).toBeNull();
+  });
+
   it("grants nothing when the email matches more than one account", async () => {
     apiResponse = { status: 200, body: preapproval({ external_reference: "no-such-user" }) };
-    db.usersByEmail.set("learner@example.com", ["user-a", "user-b"]);
+    db.usersByEmail.set("learner@example.com", [
+      { id: "user-a", verified: true },
+      { id: "user-b", verified: true },
+    ]);
     const res = await handlePaymentWebhook("mercadopago", mercadoPagoRequest(), NOW);
     expect(await res.json()).toEqual({ ok: true, outcome: "unmatched" });
     expect(subscriptionWrites()).toHaveLength(0);
@@ -223,6 +239,49 @@ describe("handlePaymentWebhook — Lemon Squeezy", () => {
     );
     expect(res.status).toBe(401);
     expect(db.queries).toHaveLength(0);
+  });
+
+  // Without a variant to check against, any product in the store — a cheap
+  // newsletter subscription, say — would be synced as Plus.
+  it("answers 503 when the Plus variant isn't configured", async () => {
+    vi.stubEnv("LEMONSQUEEZY_VARIANT_ID", "");
+    const res = await handlePaymentWebhook("lemonsqueezy", lemonSqueezyRequest(webhookBody()), NOW);
+    expect(res.status).toBe(503);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(subscriptionWrites()).toHaveLength(0);
+  });
+
+  // 150k "é" is 150k UTF-16 code units but 300 KB on the wire: a check on
+  // `string.length` let it through.
+  it("refuses a body over the limit in bytes, not characters", async () => {
+    const request = new Request("https://app.test/api/webhooks/lemonsqueezy", {
+      method: "POST",
+      body: "é".repeat(150 * 1024),
+    });
+    const res = await handlePaymentWebhook("lemonsqueezy", request, NOW);
+    expect(res.status).toBe(413);
+    expect(db.queries).toHaveLength(0);
+  });
+
+  it("refuses a declared oversize body without reading it", async () => {
+    let pulled = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled++;
+        controller.enqueue(new Uint8Array(64 * 1024));
+        if (pulled > 100) controller.close();
+      },
+    });
+    const request = new Request("https://app.test/api/webhooks/lemonsqueezy", {
+      method: "POST",
+      body,
+      headers: { "content-length": String(10 * 1024 * 1024) },
+      duplex: "half",
+    } as RequestInit);
+    const res = await handlePaymentWebhook("lemonsqueezy", request, NOW);
+    expect(res.status).toBe(413);
+    // Stopped at the cap (256 KB = 4 chunks), not after the whole 6 MB stream.
+    expect(pulled).toBeLessThanOrEqual(6);
   });
 
   it("ignores events that don't concern a subscription", async () => {

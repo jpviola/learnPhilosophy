@@ -13,8 +13,10 @@ export interface Identity {
   userId?: string;
   email?: string;
   tier: Tier;
-  /** Key the daily quota is counted against: the user when known, else the IP. */
+  /** Key the daily quota is counted against: the user when known, else the visitor cookie. */
   quotaKey: string;
+  /** Anonymous only: the IP whose ceiling also caps the quota. */
+  ceilingKey?: string;
   /** True when a subscription row says the plan is paid and current. */
   subscriptionActive: boolean;
 }
@@ -74,10 +76,14 @@ interface SessionRow {
  * Resolves who is asking and what they are entitled to, in one query against
  * the session, the user, and their subscription.
  */
-export async function resolveIdentity(request: Request, fallbackKey: string): Promise<Identity> {
+export async function resolveIdentity(
+  request: Request,
+  visitor: { key: string; ceilingKey?: string }
+): Promise<Identity> {
   const anonymous: Identity = {
     tier: DEFAULT_TIER,
-    quotaKey: fallbackKey,
+    quotaKey: visitor.key,
+    ceilingKey: visitor.ceilingKey,
     subscriptionActive: false,
   };
 
@@ -143,10 +149,18 @@ export async function grantSubscription(input: {
       provider_subscription_id = excluded.provider_subscription_id,
       currency = excluded.currency,
       -- A cancellation that doesn't say when it ends keeps the stored end: the
-      -- month already paid for is not taken back.
+      -- month already paid for is not taken back. Only when that end belongs to
+      -- this same subscription and was a paid-through date — inheriting it from
+      -- another subscription, or from a past_due row, would turn "canceled" into
+      -- days of Plus nobody paid for.
       current_period_end = case
-        when excluded.status = 'active' then excluded.current_period_end
-        else coalesce(excluded.current_period_end, subscriptions.current_period_end)
+        when excluded.status <> 'active'
+         and excluded.current_period_end is null
+         and subscriptions.status in ('active', 'canceled')
+         and subscriptions.provider is not distinct from excluded.provider
+         and subscriptions.provider_subscription_id is not distinct from excluded.provider_subscription_id
+        then subscriptions.current_period_end
+        else excluded.current_period_end
       end,
       updated_at = now()
     -- A user can hold more than one subscription (they paid in pesos, cancelled,

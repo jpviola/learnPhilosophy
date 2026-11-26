@@ -102,9 +102,10 @@ const WINDOW_MS = 60_000;
 const MAX_REQUESTS = 20;
 const hits = new Map<string, number[]>();
 // Keys are only replaced when the same client returns, so a stream of distinct
-// (spoofed) keys would grow the map without bound. Sweep expired windows once
-// it gets large.
-const MAX_TRACKED_KEYS = 10_000;
+// keys would grow the map without bound. Once it is full, expired windows are
+// swept; if a flood left none expired, the least recently seen keys go. The map
+// is kept in recency order (a hit re-inserts its key) so that is the front.
+export const MAX_TRACKED_KEYS = 10_000;
 
 let lastSweep = 0;
 
@@ -118,10 +119,24 @@ function sweepExpired(now: number): void {
   }
 }
 
+function makeRoom(now: number): void {
+  sweepExpired(now);
+  for (const oldest of hits.keys()) {
+    if (hits.size < MAX_TRACKED_KEYS) break;
+    hits.delete(oldest);
+  }
+}
+
+/** Test seam. */
+export function trackedKeyCount(): number {
+  return hits.size;
+}
+
 export function rateLimit(key: string): { ok: boolean; retryAfter?: number } {
   const now = Date.now();
-  if (hits.size >= MAX_TRACKED_KEYS && !hits.has(key)) sweepExpired(now);
+  if (hits.size >= MAX_TRACKED_KEYS && !hits.has(key)) makeRoom(now);
   const recent = (hits.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
+  hits.delete(key);
 
   if (recent.length >= MAX_REQUESTS) {
     const retryAfter = Math.ceil((WINDOW_MS - (now - recent[0])) / 1000);
@@ -133,9 +148,35 @@ export function rateLimit(key: string): { ok: boolean; retryAfter?: number } {
   return { ok: true };
 }
 
-/** Best-effort client identity from proxy headers, falling back to a constant. */
-export function clientKey(request: Request): string {
-  const fwd = request.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0].trim();
-  return request.headers.get("x-real-ip") ?? "anonymous";
+/**
+ * How many reverse proxies in front of the server append to X-Forwarded-For
+ * (`TRUSTED_PROXY_HOPS`). 0 — the default — trusts no forwarding header, since
+ * without a proxy the client wrote all of them.
+ */
+export function trustedProxyHops(): number {
+  const raw = process.env.TRUSTED_PROXY_HOPS?.trim();
+  if (!raw || !/^\d+$/.test(raw)) return 0;
+  return Number(raw);
+}
+
+/**
+ * The client's address. Proxies append to X-Forwarded-For, so everything left
+ * of what the trusted ones added is client-written; the entry `hops` from the
+ * right is the first one a trusted proxy vouches for.
+ */
+export function clientKey(
+  request: Request,
+  socketAddress?: string,
+  hops: number = trustedProxyHops()
+): string {
+  if (hops > 0) {
+    const entries = (request.headers.get("x-forwarded-for") ?? "")
+      .split(",")
+      .map((entry) => entry.trim())
+      .filter(Boolean);
+    if (entries.length > 0) return entries[Math.max(0, entries.length - hops)];
+    const realIp = request.headers.get("x-real-ip")?.trim();
+    if (realIp) return realIp;
+  }
+  return socketAddress || "anonymous";
 }

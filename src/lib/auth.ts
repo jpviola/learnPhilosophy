@@ -87,11 +87,15 @@ export interface AuthResult {
 }
 
 function failure(error: unknown): AuthResult {
-  const message =
-    typeof error === "object" && error && "message" in error
-      ? String((error as { message: unknown }).message)
-      : String(error);
-  return { ok: false, error: message };
+  if (typeof error === "object" && error) {
+    const { message, error: detail, statusText } = error as Record<string, unknown>;
+    for (const candidate of [message, detail, statusText]) {
+      if (typeof candidate === "string" && candidate) return { ok: false, error: candidate };
+    }
+    // Leave it to the form's localized generic error rather than "[object Object]".
+    return { ok: false };
+  }
+  return { ok: false, error: String(error) };
 }
 
 export async function signUp(email: string, password: string, name: string): Promise<AuthResult> {

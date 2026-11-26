@@ -11,8 +11,8 @@ import { limitsFor } from "~/lib/billing/tiers";
 // a guess it has no business making.
 
 export async function GET(event: APIEvent) {
-  const visitor = visitorKey(event.request, clientKey(event.request));
-  const identity = await resolveIdentity(event.request, visitor.key);
+  const visitor = visitorKey(event.request, clientKey(event.request, event.clientAddress));
+  const identity = await resolveIdentity(event.request, visitor);
   const questions = await peekQuotaFor(identity, identity.tier, "questions");
 
   return new Response(

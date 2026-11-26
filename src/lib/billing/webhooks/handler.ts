@@ -35,6 +35,38 @@ function json(status: number, body: Record<string, unknown>): Response {
   });
 }
 
+/**
+ * The body as text, or undefined once it passes `maxBytes`. Reading stops at
+ * the cap, so an oversize POST is never buffered whole; a declared
+ * Content-Length over the cap is refused before reading anything.
+ */
+async function readBodyCapped(request: Request, maxBytes: number): Promise<string | undefined> {
+  const declared = Number(request.headers.get("content-length"));
+  if (Number.isFinite(declared) && declared > maxBytes) return undefined;
+  if (!request.body) return "";
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      return undefined;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
 function parseJson(raw: string): unknown {
   try {
     return JSON.parse(raw);
@@ -72,7 +104,9 @@ function prepareMercadoPago(request: Request, raw: string, now: Date): VerifiedE
 function prepareLemonSqueezy(request: Request, raw: string, now: Date): VerifiedEvent | Response {
   const secret = process.env.LEMONSQUEEZY_WEBHOOK_SECRET;
   const apiKey = process.env.LEMONSQUEEZY_API_KEY;
-  if (!secret || !apiKey) return json(503, { error: "Lemon Squeezy is not configured" });
+  // Required, not optional: without it any subscription in the store is Plus.
+  const variantId = process.env.LEMONSQUEEZY_VARIANT_ID;
+  if (!secret || !apiKey || !variantId) return json(503, { error: "Lemon Squeezy is not configured" });
 
   // Verified over the raw bytes, before anything is parsed.
   if (!verifyLemonSqueezySignature(raw, request.headers.get("x-signature"), secret)) {
@@ -82,7 +116,6 @@ function prepareLemonSqueezy(request: Request, raw: string, now: Date): Verified
   const event = parseLemonSqueezyEvent(body);
   if (!event) return json(400, { error: "Not a Lemon Squeezy event" });
 
-  const variantId = process.env.LEMONSQUEEZY_VARIANT_ID || undefined;
   return {
     eventId: event.eventId,
     eventType: event.eventName,
@@ -93,7 +126,12 @@ function prepareLemonSqueezy(request: Request, raw: string, now: Date): Verified
 
 /**
  * The account a payment belongs to: the id the checkout carried, else a payer
- * email that matches exactly one account. Ambiguity grants nothing.
+ * email that matches exactly one *verified* account. Ambiguity grants nothing.
+ *
+ * Unverified addresses are skipped because anyone can sign up under someone
+ * else's email; matching on it would give the payer's Plus to that account.
+ * While verification is off in Neon Auth, this means a payment without a user
+ * id is always recorded as unmatched, for reconciliation by hand.
  */
 async function resolveUserId(claimedUserId?: string, email?: string): Promise<string | undefined> {
   if (claimedUserId) {
@@ -104,7 +142,9 @@ async function resolveUserId(claimedUserId?: string, email?: string): Promise<st
   }
   if (email) {
     const rows = (await sql()`
-      select id::text as id from neon_auth."user" where lower(email) = lower(${email}) limit 2
+      select id::text as id from neon_auth."user"
+      where lower(email) = lower(${email}) and "emailVerified" = true
+      limit 2
     `) as unknown as { id: string }[];
     if (rows.length === 1) return rows[0].id;
   }
@@ -118,8 +158,8 @@ export async function handlePaymentWebhook(
 ): Promise<Response> {
   if (!databaseConfigured()) return json(503, { error: "Database is not configured" });
 
-  const raw = await request.text();
-  if (raw.length > MAX_BODY_BYTES) return json(413, { error: "Payload too large" });
+  const raw = await readBodyCapped(request, MAX_BODY_BYTES);
+  if (raw === undefined) return json(413, { error: "Payload too large" });
 
   const prepared =
     provider === "mercadopago"
