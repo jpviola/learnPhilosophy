@@ -82,9 +82,24 @@ const PHILOSOPHER_HINTS = [
   "rawls",
   "mill",
   "aquinas",
-  "tomás-de-aquino",
-  "santo-tomás-de-aquino",
-  "agustín-de-hipona",
+  "tomas-de-aquino",
+  "agustin-de-hipona",
+  "alberto-magno",
+  "san-anselmo",
+  "platon",
+  "aristoteles",
+  "socrates",
+  "pitagoras",
+  "heraclito",
+  "parmenides",
+  "democrito",
+  "protagoras",
+  "gorgias",
+  "hegel",
+  "marx",
+  "nietzsche",
+  "austin",
+  "searle",
 ];
 
 const SCHOOL_HINTS = [
@@ -95,7 +110,12 @@ const SCHOOL_HINTS = [
   "rationalism",
   "empiricism",
   "neoplatonism",
-  "monoteísmo",
+  "neoplatonismo",
+  "monoteismo",
+  "presocraticos",
+  "escuela-de-mileto",
+  "los-sofistas",
+  "racionalismo-y-empirismo",
 ];
 
 const PROBLEM_HINTS = [
@@ -168,10 +188,21 @@ function labelFromSlug(slug: string): string {
     .join(" ");
 }
 
+// Topic slugs are accent-free ("tomas-de-aquino"); compare without accents so a
+// hint written with them still matches.
+function withoutAccents(value: string): string {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+function hinted(hints: string[], nodeId: string): boolean {
+  const id = withoutAccents(nodeId);
+  return hints.some((hint) => withoutAccents(hint) === id);
+}
+
 function classifyRelatedNode(nodeId: string): OntologyEntityKind {
-  if (PHILOSOPHER_HINTS.includes(nodeId)) return "Philosopher";
-  if (SCHOOL_HINTS.includes(nodeId)) return "School";
-  if (PROBLEM_HINTS.includes(nodeId)) return "Problem";
+  if (hinted(PHILOSOPHER_HINTS, nodeId)) return "Philosopher";
+  if (hinted(SCHOOL_HINTS, nodeId)) return "School";
+  if (hinted(PROBLEM_HINTS, nodeId)) return "Problem";
   if (nodeId.includes("ethics") || nodeId.includes("logic")) return "Concept";
   if (nodeId.includes("argument")) return "Argument";
   return "Concept";
