@@ -26,6 +26,9 @@ export interface ScoredChunk extends Chunk {
 
 const CHUNK_TARGET = 600; // approx chars per passage
 
+/** Below this fraction of the best score, a passage is treated as filler. */
+const NEAR_IRRELEVANT = 0.25;
+
 const DIACRITICS = /[̀-ͯ]/g;
 
 function normalize(text: string): string {
@@ -38,26 +41,52 @@ export function tokenize(text: string): string[] {
     .filter((tok) => tok.length > 1 && !STOPWORDS.has(tok));
 }
 
+// Provenance notes ("## Fuentes de este tema") name the works a learner asks
+// about, so they outrank the passages that answer. They are for readers of the
+// page and maintainers of the corpus, not grounding for the tutor.
+const SOURCES_HEADING = /^(#{1,6})\s+(fuentes(\s+de\s+este\s+tema)?|sources)\s*$/i;
+
+function withoutSourcesSections(markdown: string): string {
+  const kept: string[] = [];
+  let skippingLevel = 0;
+  for (const line of markdown.split("\n")) {
+    const heading = line.match(/^(#{1,6})\s/);
+    if (skippingLevel && heading && heading[1].length <= skippingLevel) skippingLevel = 0;
+    if (!skippingLevel) {
+      const sources = line.trim().match(SOURCES_HEADING);
+      if (sources) {
+        skippingLevel = sources[1].length;
+        continue;
+      }
+      kept.push(line);
+    }
+  }
+  return kept.join("\n");
+}
+
 /** Splits markdown into passages, grouping paragraphs up to ~CHUNK_TARGET chars. */
 export function chunkMarkdown(body: string): Chunk[] {
   // Normalize line endings first: the topic files are CRLF, and a blank line
   // there is "\r\n\r\n", which /\n{2,}/ does not match. Without this every
   // document collapses into a single passage and retrieval silently no-ops.
-  const blocks = body
-    .replace(/\r\n?/g, "\n")
+  const blocks = withoutSourcesSections(body.replace(/\r\n?/g, "\n"))
     .split(/\n{2,}/)
     .map((b) => b.trim())
     .filter(Boolean);
 
   const chunks: Chunk[] = [];
   let buffer = "";
+  let endsWithHeading = false;
   for (const block of blocks) {
-    if (buffer && buffer.length + block.length > CHUNK_TARGET) {
+    // A passage never ends on a heading: split there, the heading would be
+    // retrieved without the text it introduces. The next block always joins it.
+    if (buffer && !endsWithHeading && buffer.length + block.length > CHUNK_TARGET) {
       chunks.push({ text: buffer, index: chunks.length });
       buffer = block;
     } else {
       buffer = buffer ? `${buffer}\n\n${block}` : block;
     }
+    endsWithHeading = /^#{1,6}\s/.test(block);
   }
   if (buffer) chunks.push({ text: buffer, index: chunks.length });
   return chunks;
@@ -136,11 +165,29 @@ export function retrieve(body: string, query: string, k = 4): ScoredChunk[] {
     query
   );
 
-  return chunks
-    .map((chunk, i) => ({ ...chunk, score: scores[i] }))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, k)
-    .sort((a, b) => a.index - b.index); // keep original reading order
+  const scored = chunks.map((chunk, i) => ({ ...chunk, score: scores[i] }));
+  const ranked = [...scored].sort((a, b) => b.score - a.score);
+  const best = ranked[0].score;
+  const picked = new Map<number, ScoredChunk>();
+
+  // Passages that genuinely match come first.
+  for (const chunk of ranked) {
+    if (picked.size >= k || best === 0 || chunk.score < best * NEAR_IRRELEVANT) break;
+    picked.set(chunk.index, chunk);
+  }
+  // Rather than near-irrelevant filler, take what follows the matches: an
+  // introduction names the concept, and the passage after it (a list, a table,
+  // the quoted formulas) develops it without repeating the question's words.
+  for (const chunk of [...picked.values()]) {
+    const next = scored[chunk.index + 1];
+    if (picked.size < k && next && !picked.has(next.index)) picked.set(next.index, next);
+  }
+  for (const chunk of ranked) {
+    if (picked.size >= k) break;
+    if (!picked.has(chunk.index)) picked.set(chunk.index, chunk);
+  }
+
+  return [...picked.values()].sort((a, b) => a.index - b.index); // keep original reading order
 }
 
 /** Convenience: the retrieved passages joined back into a single context string. */

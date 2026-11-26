@@ -50,6 +50,67 @@ describe("chunkMarkdown", () => {
   it("keeps a short document in a single passage", () => {
     expect(chunkMarkdown("Una sola idea breve.")).toHaveLength(1);
   });
+
+  // A heading packed onto the end of the previous passage was retrieved on its
+  // own ("### Fenómeno y cosa en sí") while the paragraph it introduces sat in
+  // the next passage, out of reach of the question that named it.
+  it("never separates a heading from the text that follows it", () => {
+    const body = [PARAGRAPHS[0], "### El imperativo categórico", PARAGRAPHS[1], "## La crítica", PARAGRAPHS[2]].join("\n\n");
+    const chunks = chunkMarkdown(body).map((c) => c.text);
+    for (const [heading, next] of [
+      ["### El imperativo categórico", PARAGRAPHS[1]],
+      ["## La crítica", PARAGRAPHS[2]],
+    ]) {
+      const chunk = chunks.find((c) => c.includes(heading));
+      expect(chunk, heading).toBeDefined();
+      expect(chunk!.endsWith(heading), `${heading} should not end its passage`).toBe(false);
+      expect(chunk).toContain(next.slice(0, 60));
+    }
+  });
+
+  it("keeps short sections after a heading in the same passage", () => {
+    const body = ["## Breve", "Una idea corta.", "Otra idea corta."].join("\n\n");
+    expect(chunkMarkdown(body)).toHaveLength(1);
+  });
+});
+
+// A topic's provenance notes name the very works a learner asks about, so they
+// outranked the passage that answered "¿Cuáles son las reglas del método?" and
+// handed the tutor a list of editions instead. They stay on the page, not in
+// what the tutor is given.
+describe("sources sections", () => {
+  const SOURCES =
+    "## Fuentes de este tema\n\n" +
+    "- Kant, *Crítica de la razón práctica* y *Fundamentación de la metafísica de las costumbres*, donde formula el imperativo categórico, en la traducción de Manuel García Morente, de dominio público, transcrita en `raw/kant.md`. Las citas del imperativo categórico y de la ley universal son traducción propia del alemán.\n" +
+    "- Las referencias a Fichte, Schelling y Hegel proceden del conocimiento general de sus obras.";
+  const AFTER =
+    "## Véase también\n\nLa relación entre el imperativo categórico y la ética de la virtud de Aristóteles, y la discusión posterior sobre el formalismo, se trata en los temas de ética, donde se compara su ley universal con el cálculo de consecuencias del utilitarismo.";
+
+  it("leaves a sources section out of the passages", () => {
+    const chunks = chunkMarkdown(`${lfBody}\n\n${SOURCES}`);
+    expect(chunks.map((c) => c.text).join("\n")).not.toMatch(/Fuentes de este tema|García Morente/);
+    expect(chunks.length).toBe(chunkMarkdown(lfBody).length);
+  });
+
+  it("does the same for an English sources heading and CRLF files", () => {
+    const english = SOURCES.replace("## Fuentes de este tema", "## Sources").replace(/\n/g, "\r\n");
+    const chunks = chunkMarkdown(`${crlfBody}\r\n\r\n${english}`);
+    expect(chunks.map((c) => c.text).join("\n")).not.toMatch(/García Morente/);
+  });
+
+  it("keeps the sections that follow it", () => {
+    const text = chunkMarkdown(`${lfBody}\n\n${SOURCES}\n\n${AFTER}`)
+      .map((c) => c.text)
+      .join("\n");
+    expect(text).toContain("Véase también");
+    expect(text).not.toContain("García Morente");
+  });
+
+  it("is never what retrieval returns for a question about the work it cites", () => {
+    const context = retrieveContext(`${lfBody}\n\n${SOURCES}`, "¿Qué es el imperativo categórico?", 2);
+    expect(context).not.toContain("García Morente");
+    expect(context).toContain("ley universal");
+  });
 });
 
 describe("tokenize", () => {
@@ -63,6 +124,23 @@ describe("tokenize", () => {
 });
 
 describe("retrieve", () => {
+  // An introduction names the concept and the passage after it develops it
+  // without repeating the words of the question. Lexical scoring gives that
+  // passage ~0, so it lost its slot to unrelated filler.
+  it("prefers the passage after a strong match over near-irrelevant filler", () => {
+    const intro =
+      "### El imperativo categórico\n\nLas órdenes de la razón se llaman imperativos. Kant formula el imperativo categórico de varias maneras, que distingue con cuidado de los imperativos hipotéticos, válidos solo como medio para un fin que alguien desea alcanzar.";
+    const formulas =
+      "> Obra solo según aquella máxima por la cual puedas querer al mismo tiempo que se convierta en ley universal.\n\n> Obra de tal modo que trates a la humanidad, tanto en tu persona como en la de cualquier otro, siempre como un fin y nunca solamente como un medio. Su ejemplo es la falsa promesa de quien pide dinero prestado sin intención de devolverlo.";
+    const body = [PARAGRAPHS[0], PARAGRAPHS[3], intro, formulas, PARAGRAPHS[4], PARAGRAPHS[2]].join("\n\n");
+    const context = retrieveContext(body, "¿En qué consiste el imperativo categórico?", 2);
+    expect(context).toContain("ley universal");
+  });
+
+  it("still fills every slot when nothing scores", () => {
+    expect(retrieve(lfBody, "xyzzy plugh", 3)).toHaveLength(3);
+  });
+
   it("ranks the passage that answers the question first", () => {
     const [top] = retrieve(crlfBody, "¿Qué dice el imperativo categórico?", 1);
     expect(top.text).toContain("imperativo categórico");
