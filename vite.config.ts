@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import { nitro } from "nitro/vite";
 import { solidStart } from "@solidjs/start/config";
+import { topicRedirectRules } from "./src/lib/topic-redirects";
 
 // SolidStart v2 configures the framework here instead of app.config.ts, and
 // builds through Vite + Nitro rather than vinxi. The node preset produces
@@ -16,5 +17,7 @@ export default defineConfig({
   nitro: {
     preset: "node",
     traceDeps: ["isomorphic-dompurify"],
+    // Merged topics: their old URLs answer with a 301 to the surviving topic.
+    routeRules: topicRedirectRules(),
   },
 });
