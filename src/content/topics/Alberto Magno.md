@@ -8,14 +8,14 @@ tags:
   - escolástica
   - ciencia medieval
 relatedTopics:
-  - santo-tomas-de-aquino
+  - tomas-de-aquino
   - aristoteles
   - existencia-de-dios
 ---
 
 # **Alberto Magno (1206-1280)**
 
-Alberto Magno (1206-1280) fue un filósofo, teólogo y científico medieval que desempeñó un papel fundamental en la transmisión del pensamiento aristotélico a la Europa latina. Su influencia en la formación de la escolástica y su relación con [[Santo Tomás de Aquino]] lo convierten en una figura clave en la historia de la filosofía.
+Alberto Magno (1206-1280) fue un filósofo, teólogo y científico medieval que desempeñó un papel fundamental en la transmisión del pensamiento aristotélico a la Europa latina. Su influencia en la formación de la escolástica y su relación con [[Tomás de Aquino]] lo convierten en una figura clave en la historia de la filosofía.
 
 ## **Vida y Época**
 
@@ -45,7 +45,7 @@ Alberto Magno recibió influencias de:
 
 Por su parte, ejerció influencia en:
 
-- [[Santo Tomás de Aquino]]: Santo Tomás estudió bajo la tutela de Alberto Magno y se inspiró en sus ideas.
+- [[Tomás de Aquino]]: Santo Tomás estudió bajo la tutela de Alberto Magno y se inspiró en sus ideas.
 - **La formación del pensamiento medieval**: La obra de Alberto Magno contribuyó a la configuración del pensamiento medieval, especialmente en lo que respecta al tema de la existencia de Dios.
 
 ## **Relevancia Actual**
@@ -57,4 +57,4 @@ Aunque la época y el contexto en los que vivió Alberto Magno han cambiado sign
 
 ---
 
-_Fuente: [[Santo Tomás de Aquino]]_ #filosofo
+_Fuente: [[Tomás de Aquino]]_ #filosofo

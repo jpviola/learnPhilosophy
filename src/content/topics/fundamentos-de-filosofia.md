@@ -11,7 +11,7 @@ tags:
   - saber filosófico
 relatedTopics:
   - introduccion-a-la-filosofia
-  - el-concepto-de-la-filosofia
+  - concepto-de-la-filosofia
   - definicion-nominal
   - definicion-real
 ---

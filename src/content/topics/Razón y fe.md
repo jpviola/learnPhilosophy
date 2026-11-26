@@ -8,9 +8,10 @@ tags:
   - epistemología
   - teología
 relatedTopics:
-  - santo-tomas-de-aquino
+  - tomas-de-aquino
   - san-anselmo
   - neoplatonismo
+  - existentialism
 ---
 # Razón y fe
 

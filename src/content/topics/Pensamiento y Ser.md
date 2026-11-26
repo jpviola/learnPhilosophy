@@ -8,14 +8,14 @@ tags:
   - metafísica
   - tomismo
 relatedTopics:
-  - santo-tomas-de-aquino
+  - tomas-de-aquino
   - esencia-de-dios
 ---
 
 **Pensamiento y Ser**
 =====================
 
-El concepto filosófico "Pensamiento y Ser" es un tema central en la obra del teólogo y filósofo medieval [[Santo Tomás de Aquino]]. Este concepto se refiere a la relación entre el pensamiento (la forma en que percibimos y comprendemos el mundo) y la realidad en sí misma, que Santo Tomás identifica con Dios.
+El concepto filosófico "Pensamiento y Ser" es un tema central en la obra del teólogo y filósofo medieval [[Tomás de Aquino]]. Este concepto se refiere a la relación entre el pensamiento (la forma en que percibimos y comprendemos el mundo) y la realidad en sí misma, que Santo Tomás identifica con Dios.
 
 **Definición precisa**
 --------------------
@@ -30,7 +30,7 @@ El concepto "Pensamiento y Ser" se desarrolla en la obra de [[Aristóteles]], qu
 **Desarrollo histórico**
 ----------------------
 
-El concepto "Pensamiento y Ser" se desarrolla en la obra de [[Alberto Magno]], quien escribe sobre la relación entre el ser y el pensamiento divino. Sin embargo, fue [[Santo Tomás de Aquino]] quien dio forma definitiva a este concepto en su obra "Summa Theologica". En ella, Santo Tomás argumenta que la existencia de Dios está intrínsecamente relacionada con su pensamiento, lo que da lugar a una relación dialéctica entre el ser y el pensamiento.
+El concepto "Pensamiento y Ser" se desarrolla en la obra de [[Alberto Magno]], quien escribe sobre la relación entre el ser y el pensamiento divino. Sin embargo, fue [[Tomás de Aquino]] quien dio forma definitiva a este concepto en su obra "Summa Theologica". En ella, Santo Tomás argumenta que la existencia de Dios está intrínsecamente relacionada con su pensamiento, lo que da lugar a una relación dialéctica entre el ser y el pensamiento.
 
 **Distintas interpretaciones**
 -----------------------------
@@ -54,7 +54,7 @@ El concepto "Pensamiento y Ser" se aplica en diversas áreas de la filosofía, i
 **Véase también**
 ------------------
 
-* [[Santo Tomás de Aquino]]
+* [[Tomás de Aquino]]
 * [[Aristóteles]]
 * [[Alberto Magno]]
 * [[Existencia de Dios]]
@@ -63,4 +63,4 @@ El concepto "Pensamiento y Ser" se aplica en diversas áreas de la filosofía, i
 * [[El sistema de Santo Tomás de Aquino]]
 
 ---
-*Fuente: [[Santo Tomás de Aquino]]* #concepto
+*Fuente: [[Tomás de Aquino]]* #concepto

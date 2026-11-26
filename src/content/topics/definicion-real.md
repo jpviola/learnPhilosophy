@@ -12,7 +12,6 @@ tags:
 relatedTopics:
   - definicion-nominal
   - concepto-de-la-filosofia
-  - el-concepto-de-la-filosofia
   - introduccion-a-la-filosofia
 ---
 

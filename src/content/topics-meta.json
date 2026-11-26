@@ -29,7 +29,7 @@
         "ciencia medieval"
       ],
       "relatedTopics": [
-        "santo-tomas-de-aquino",
+        "tomas-de-aquino",
         "aristoteles",
         "existencia-de-dios"
       ],
@@ -47,7 +47,8 @@
       ],
       "relatedTopics": [
         "el-dios-de-la-edad-media",
-        "iconografia"
+        "iconografia",
+        "parmenides"
       ],
       "lang": "es"
     },
@@ -64,7 +65,10 @@
       "relatedTopics": [
         "logica",
         "pragma-dialectica",
-        "austin"
+        "austin",
+        "los-sofistas",
+        "protagoras",
+        "gorgias"
       ],
       "lang": "es"
     },
@@ -102,7 +106,10 @@
       "relatedTopics": [
         "logica",
         "argumento-inductivo",
-        "aristoteles"
+        "aristoteles",
+        "parmenides",
+        "descartes",
+        "racionalismo-y-empirismo"
       ],
       "lang": "es"
     },
@@ -118,49 +125,39 @@
       ],
       "relatedTopics": [
         "logica",
-        "argumento-deductivo"
+        "argumento-deductivo",
+        "hume",
+        "racionalismo-y-empirismo"
       ],
       "lang": "es"
     },
     {
       "id": "aristoteles",
       "name": "Aristóteles",
-      "tagline": "Filosofía holística, causalidad y la búsqueda del bien",
+      "tagline": "Sustancia, causas, virtud y felicidad, el filósofo que lo estudió todo",
       "category": "Ancient Philosophy",
       "color": "#8B5CF6",
       "tags": [
         "metafísica",
         "ética",
         "lógica",
-        "teleología"
+        "teleología",
+        "virtud"
       ],
       "relatedTopics": [
         "platon",
         "kant",
         "definicion-nominal",
-        "definicion-real"
-      ],
-      "lang": "es"
-    },
-    {
-      "id": "arte-de-la-logica",
-      "name": "Arte de la lógica",
-      "tagline": "El estudio sistemático de las reglas que rigen el razonar y el argumentar correctamente",
-      "category": "Logic",
-      "color": "#8B5CF6",
-      "tags": [
-        "razonamiento",
-        "argumentación",
-        "aristotelismo"
-      ],
-      "relatedTopics": [
-        "la-logica",
-        "la-logica-como-arte",
-        "la-logica-como-ciencia",
-        "ciencia-de-la-logica",
-        "falacias-logicas-las-59-falacias-logicas-mas-poderosas",
-        "aristoteles",
-        "logic"
+        "definicion-real",
+        "presocraticos",
+        "socrates",
+        "empedocles-y-anaxagoras",
+        "racionalismo-y-empirismo",
+        "locke",
+        "de-anima",
+        "logica",
+        "tomas-de-aquino",
+        "universales"
       ],
       "lang": "es"
     },
@@ -181,22 +178,6 @@
       "lang": "es"
     },
     {
-      "id": "ciencia-de-la-logica",
-      "name": "Ciencia de la Lógica",
-      "tagline": "El estudio de la estructura del pensamiento puro",
-      "category": "Logic",
-      "color": "#8B5CF6",
-      "tags": [
-        "hegel",
-        "dialéctica"
-      ],
-      "relatedTopics": [
-        "la-logica",
-        "arte-de-la-logica"
-      ],
-      "lang": "es"
-    },
-    {
       "id": "comunicacion",
       "name": "Comunicación",
       "tagline": "El intercambio de significado desde la pragmática",
@@ -209,30 +190,36 @@
       "relatedTopics": [
         "austin",
         "searle",
-        "pragma-dialectica"
+        "pragma-dialectica",
+        "los-sofistas",
+        "gorgias"
       ],
       "lang": "es"
     },
     {
       "id": "concepto-de-la-filosofia",
-      "name": "Concepto de la Filosofía: Origen y Definición",
-      "tagline": "Etimología, definición nominal y real, y desarrollo histórico del término",
+      "name": "¿Qué es la filosofía?",
+      "tagline": "Origen, definición y debates sobre qué es y para qué sirve la filosofía",
       "category": "Core Philosophy",
       "color": "#14B8A6",
       "tags": [
         "concepto",
         "definición",
         "historia de la filosofía",
-        "etimología"
+        "etimología",
+        "asombro"
       ],
       "relatedTopics": [
-        "el-concepto-de-la-filosofia",
         "definicion-nominal",
         "definicion-real",
         "introduccion-a-la-filosofia",
+        "fundamentos-de-filosofia",
+        "presocraticos",
+        "socrates",
         "platon",
         "aristoteles",
-        "kant"
+        "kant",
+        "marx"
       ],
       "lang": "es"
     },
@@ -249,7 +236,8 @@
       ],
       "relatedTopics": [
         "aristoteles",
-        "introduccion-a-la-filosofia"
+        "introduccion-a-la-filosofia",
+        "escuela-de-mileto"
       ],
       "lang": "es"
     },
@@ -268,7 +256,6 @@
       "relatedTopics": [
         "definicion-real",
         "concepto-de-la-filosofia",
-        "el-concepto-de-la-filosofia",
         "introduccion-a-la-filosofia"
       ],
       "lang": "es"
@@ -288,7 +275,6 @@
       "relatedTopics": [
         "definicion-nominal",
         "concepto-de-la-filosofia",
-        "el-concepto-de-la-filosofia",
         "introduccion-a-la-filosofia"
       ],
       "lang": "es"
@@ -296,41 +282,49 @@
     {
       "id": "democrito",
       "name": "Demócrito",
-      "tagline": "El padre del atomismo materialista",
+      "tagline": "El atomismo de Leucipo y Demócrito, todo es átomos y vacío",
       "category": "Ancient Philosophy",
       "color": "#4F46E5",
       "tags": [
         "presocráticos",
-        "materialismo"
+        "materialismo",
+        "atomismo",
+        "Leucipo"
       ],
       "relatedTopics": [
+        "presocraticos",
+        "parmenides",
+        "empedocles-y-anaxagoras",
         "de-anima",
         "platon",
-        "aristoteles"
+        "aristoteles",
+        "marx"
       ],
       "lang": "es"
     },
     {
-      "id": "el-concepto-de-la-filosofia",
-      "name": "¿Qué es la Filosofía? Posiciones y Debates",
-      "tagline": "Positivismo, idealismo y realismo ante la pregunta por la filosofía",
-      "category": "Core Philosophy",
-      "color": "#10B981",
+      "id": "descartes",
+      "name": "René Descartes",
+      "tagline": "La duda metódica, el «pienso, luego existo» y el nacimiento de la filosofía moderna",
+      "category": "Modern Philosophy",
+      "color": "#2563EB",
       "tags": [
-        "concepto",
-        "definición",
-        "positivismo",
-        "idealismo",
-        "realismo"
+        "filosofía moderna",
+        "racionalismo",
+        "duda metódica",
+        "cogito",
+        "dualismo"
       ],
       "relatedTopics": [
-        "concepto-de-la-filosofia",
-        "introduccion-a-la-filosofia",
-        "definicion-nominal",
-        "definicion-real",
-        "platon",
-        "aristoteles",
-        "kant"
+        "racionalismo-y-empirismo",
+        "locke",
+        "hume",
+        "kant",
+        "existencia-de-dios",
+        "la-relacion-entre-el-alma-y-el-cuerpo",
+        "argumento-deductivo",
+        "stoicism",
+        "existentialism"
       ],
       "lang": "es"
     },
@@ -347,7 +341,8 @@
       "relatedTopics": [
         "agustin-de-hipona",
         "monoteismo",
-        "antropomorfizacion"
+        "antropomorfizacion",
+        "nietzsche"
       ],
       "lang": "es"
     },
@@ -368,19 +363,49 @@
       "lang": "es"
     },
     {
-      "id": "el-sistema-de-santo-tomas-de-aquino",
-      "name": "El Sistema de Santo Tomás",
-      "tagline": "La síntesis definitiva entre aristotelismo y cristianismo",
-      "category": "Medieval Philosophy",
-      "color": "#F59E0B",
+      "id": "empedocles-y-anaxagoras",
+      "name": "Empédocles y Anaxágoras",
+      "tagline": "Los pluralistas que explicaron el cambio como mezcla y separación de elementos eternos",
+      "category": "Ancient Philosophy",
+      "color": "#22C55E",
       "tags": [
-        "escolástica",
-        "tomismo"
+        "presocráticos",
+        "pluralistas",
+        "cuatro elementos",
+        "nous",
+        "Amor y Odio"
       ],
       "relatedTopics": [
-        "santo-tomas-de-aquino",
-        "pensamiento-y-ser",
-        "existencia-de-dios"
+        "presocraticos",
+        "parmenides",
+        "escuela-de-mileto",
+        "democrito",
+        "socrates",
+        "aristoteles"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "escuela-de-mileto",
+      "name": "Escuela de Mileto",
+      "tagline": "Tales, Anaximandro y Anaxímenes, los primeros en buscar el principio natural de todas las cosas",
+      "category": "Ancient Philosophy",
+      "color": "#14B8A6",
+      "tags": [
+        "presocráticos",
+        "arjé",
+        "Tales",
+        "Anaximandro",
+        "Anaxímenes",
+        "cosmología"
+      ],
+      "relatedTopics": [
+        "presocraticos",
+        "heraclito",
+        "pitagoras",
+        "empedocles-y-anaxagoras",
+        "aristoteles",
+        "de-anima"
       ],
       "lang": "es"
     },
@@ -396,7 +421,7 @@
       ],
       "relatedTopics": [
         "existencia-de-dios",
-        "santo-tomas-de-aquino"
+        "tomas-de-aquino"
       ],
       "lang": "es"
     },
@@ -411,42 +436,62 @@
         "teodicea"
       ],
       "relatedTopics": [
-        "santo-tomas-de-aquino",
-        "esencia-de-dios"
+        "tomas-de-aquino",
+        "esencia-de-dios",
+        "descartes",
+        "hume",
+        "kant"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "existentialism",
+      "name": "Existencialismo",
+      "tagline": "La existencia precede a la esencia, una filosofía de la libertad, la angustia y el absurdo",
+      "category": "Modern Philosophy",
+      "color": "#1F2937",
+      "tags": [
+        "filosofía contemporánea",
+        "existencialismo",
+        "libertad",
+        "angustia",
+        "absurdo"
+      ],
+      "relatedTopics": [
+        "nietzsche",
+        "hegel",
+        "marx",
+        "descartes",
+        "socrates",
+        "stoicism",
+        "razon-y-fe"
       ],
       "lang": "es"
     },
     {
       "id": "falacia-logica",
-      "name": "Falacia lógica",
-      "tagline": "Errores de razonamiento que invalidan la argumentación",
+      "name": "Falacias",
+      "tagline": "Razonamientos que parecen correctos pero no lo son, y cómo reconocerlos",
       "category": "Logic",
       "color": "#8B5CF6",
       "tags": [
+        "pensamiento crítico",
         "retórica",
-        "pensamiento crítico"
+        "debate",
+        "argumentación"
       ],
       "relatedTopics": [
         "logica",
         "argumentacion",
-        "falacias-logicas-las-59-falacias-logicas-mas-poderosas"
-      ],
-      "lang": "es"
-    },
-    {
-      "id": "falacias-general",
-      "name": "Falacias (General)",
-      "tagline": "Errores comunes en la comunicación y el debate",
-      "category": "Logic",
-      "color": "#8B5CF6",
-      "tags": [
-        "retórica",
-        "debate"
-      ],
-      "relatedTopics": [
-        "falacia-logica",
-        "argumentacion",
-        "pragma-dialectica"
+        "argumento-deductivo",
+        "argumento-inductivo",
+        "pragma-dialectica",
+        "comunicacion",
+        "los-sofistas",
+        "gorgias",
+        "aristoteles",
+        "falacias-logicas-las-59-falacias-logicas-mas-poderosas",
+        "argumentacion-comunicacion-y-falacias-una-perspectiva-pragma-dialectica"
       ],
       "lang": "es"
     },
@@ -465,8 +510,6 @@
         "falacia-logica",
         "argumentacion",
         "logica",
-        "arte-de-la-logica",
-        "la-logica-como-arte",
         "programacion-neurolinguistica-pnl",
         "logic"
       ],
@@ -486,9 +529,105 @@
       ],
       "relatedTopics": [
         "introduccion-a-la-filosofia",
-        "el-concepto-de-la-filosofia",
+        "concepto-de-la-filosofia",
         "definicion-nominal",
         "definicion-real"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "gorgias",
+      "name": "Gorgias de Leontinos",
+      "tagline": "El maestro de la retórica que defendió el poder casi mágico de la palabra",
+      "category": "Ancient Philosophy",
+      "color": "#EAB308",
+      "tags": [
+        "sofística",
+        "retórica",
+        "escepticismo",
+        "persuasión",
+        "lenguaje"
+      ],
+      "relatedTopics": [
+        "los-sofistas",
+        "protagoras",
+        "socrates",
+        "parmenides",
+        "platon",
+        "argumentacion",
+        "comunicacion",
+        "falacia-logica"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "hegel",
+      "name": "Hegel",
+      "tagline": "La dialéctica y la historia como despliegue de la razón y de la libertad",
+      "category": "Modern Philosophy",
+      "color": "#B45309",
+      "tags": [
+        "filosofía moderna",
+        "idealismo alemán",
+        "dialéctica",
+        "espíritu",
+        "filosofía de la historia"
+      ],
+      "relatedTopics": [
+        "kant",
+        "marx",
+        "heraclito",
+        "racionalismo-y-empirismo",
+        "existentialism",
+        "nietzsche",
+        "logica"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "heraclito",
+      "name": "Heráclito de Éfeso",
+      "tagline": "Todo fluye, pero el cambio obedece a una ley común, el logos",
+      "category": "Ancient Philosophy",
+      "color": "#F97316",
+      "tags": [
+        "presocráticos",
+        "devenir",
+        "logos",
+        "unidad de los contrarios",
+        "fuego"
+      ],
+      "relatedTopics": [
+        "presocraticos",
+        "parmenides",
+        "escuela-de-mileto",
+        "platon",
+        "stoicism",
+        "hegel",
+        "nietzsche"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "hume",
+      "name": "David Hume",
+      "tagline": "El empirista escéptico que puso en duda la causalidad, la inducción y el yo",
+      "category": "Modern Philosophy",
+      "color": "#7C3AED",
+      "tags": [
+        "filosofía moderna",
+        "empirismo",
+        "escepticismo",
+        "causalidad",
+        "problema de la inducción"
+      ],
+      "relatedTopics": [
+        "racionalismo-y-empirismo",
+        "locke",
+        "descartes",
+        "kant",
+        "argumento-inductivo",
+        "existencia-de-dios"
       ],
       "lang": "es"
     },
@@ -521,7 +660,7 @@
         "epistemología"
       ],
       "relatedTopics": [
-        "el-concepto-de-la-filosofia",
+        "concepto-de-la-filosofia",
         "fundamentos-de-filosofia",
         "platon",
         "aristoteles",
@@ -532,19 +671,26 @@
     {
       "id": "kant",
       "name": "Kant",
-      "tagline": "La razón crítica y los límites del conocimiento humano",
+      "tagline": "La razón crítica, los límites del conocimiento y el imperativo categórico",
       "category": "Modern Philosophy",
       "color": "#3B82F6",
       "tags": [
         "epistemología",
         "ética",
         "metafísica",
-        "ilustración"
+        "ilustración",
+        "imperativo categórico"
       ],
       "relatedTopics": [
         "platon",
         "aristoteles",
-        "el-concepto-de-la-filosofia"
+        "concepto-de-la-filosofia",
+        "descartes",
+        "locke",
+        "hume",
+        "racionalismo-y-empirismo",
+        "hegel",
+        "existencia-de-dios"
       ],
       "lang": "es"
     },
@@ -571,60 +717,6 @@
       "lang": "es"
     },
     {
-      "id": "la-logica",
-      "name": "La Lógica",
-      "tagline": "El estudio de las estructuras del pensamiento",
-      "category": "Logic",
-      "color": "#8B5CF6",
-      "tags": [
-        "aristotelismo",
-        "fundamentos"
-      ],
-      "relatedTopics": [
-        "ciencia-de-la-logica",
-        "arte-de-la-logica"
-      ],
-      "lang": "es"
-    },
-    {
-      "id": "la-logica-como-arte",
-      "name": "La lógica como arte",
-      "tagline": "La perspectiva que entiende la lógica como una habilidad creativa para razonar y comunicar",
-      "category": "Logic",
-      "color": "#8B5CF6",
-      "tags": [
-        "razonamiento",
-        "argumentación",
-        "aristotelismo"
-      ],
-      "relatedTopics": [
-        "arte-de-la-logica",
-        "la-logica",
-        "la-logica-como-ciencia",
-        "ciencia-de-la-logica",
-        "falacias-logicas-las-59-falacias-logicas-mas-poderosas",
-        "aristoteles",
-        "logic"
-      ],
-      "lang": "es"
-    },
-    {
-      "id": "la-logica-como-ciencia",
-      "name": "La Lógica como Ciencia",
-      "tagline": "El estudio de las leyes necesarias del entendimiento",
-      "category": "Logic",
-      "color": "#8B5CF6",
-      "tags": [
-        "epistemología",
-        "formalismo"
-      ],
-      "relatedTopics": [
-        "logica",
-        "ciencia-de-la-logica"
-      ],
-      "lang": "es"
-    },
-    {
       "id": "la-naturaleza-del-alma",
       "name": "La Naturaleza del Alma",
       "tagline": "El principio vital inmaterial según el pensamiento antiguo",
@@ -637,28 +729,10 @@
       "relatedTopics": [
         "de-anima",
         "sustancia-del-alma",
-        "la-relacion-entre-el-alma-y-el-cuerpo"
-      ],
-      "lang": "es"
-    },
-    {
-      "id": "la-personalidad-de-santo-tomas-de-aquino",
-      "name": "La personalidad de Santo Tomás de Aquino",
-      "tagline": "El carácter intelectual de Aquino y su empeño en reconciliar fe y razón",
-      "category": "Medieval Philosophy",
-      "color": "#F59E0B",
-      "tags": [
-        "escolástica",
-        "aristotelismo",
-        "biografía"
-      ],
-      "relatedTopics": [
-        "tomas-de-aquino",
-        "santo-tomas-de-aquino",
-        "el-sistema-de-santo-tomas-de-aquino",
-        "sistematizacion-teologica",
-        "existencia-de-dios",
-        "aristoteles"
+        "la-relacion-entre-el-alma-y-el-cuerpo",
+        "pitagoras",
+        "locke",
+        "platon"
       ],
       "lang": "es"
     },
@@ -680,7 +754,8 @@
         "potencias-del-alma",
         "nutricion-y-crecimiento",
         "platon",
-        "democrito"
+        "democrito",
+        "descartes"
       ],
       "lang": "es"
     },
@@ -706,22 +781,102 @@
       "lang": "es"
     },
     {
+      "id": "locke",
+      "name": "John Locke",
+      "tagline": "El padre del empirismo y del liberalismo político",
+      "category": "Modern Philosophy",
+      "color": "#059669",
+      "tags": [
+        "filosofía moderna",
+        "empirismo",
+        "liberalismo",
+        "identidad personal",
+        "contrato social"
+      ],
+      "relatedTopics": [
+        "racionalismo-y-empirismo",
+        "descartes",
+        "hume",
+        "kant",
+        "aristoteles",
+        "platon",
+        "la-naturaleza-del-alma",
+        "marx"
+      ],
+      "lang": "es"
+    },
+    {
       "id": "logica",
       "name": "Lógica",
-      "tagline": "El estudio de las leyes del pensamiento",
+      "tagline": "El estudio del razonamiento correcto, como ciencia y como arte",
       "category": "Logic",
       "color": "#8B5CF6",
       "tags": [
         "razonamiento",
-        "inferencia"
+        "inferencia",
+        "silogismo",
+        "validez",
+        "lógica formal"
       ],
       "relatedTopics": [
-        "la-logica",
-        "falacia-logica",
+        "argumentacion",
         "argumento-deductivo",
         "argumento-inductivo",
-        "arte-de-la-logica",
-        "la-logica-como-arte"
+        "falacia-logica",
+        "aristoteles",
+        "parmenides",
+        "los-sofistas",
+        "hegel",
+        "definicion-nominal",
+        "definicion-real",
+        "tomas-de-aquino"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "los-sofistas",
+      "name": "Los sofistas",
+      "tagline": "Maestros de retórica y de política en la Atenas democrática del siglo V a. C.",
+      "category": "Ancient Philosophy",
+      "color": "#EAB308",
+      "tags": [
+        "filosofía antigua",
+        "sofística",
+        "retórica",
+        "relativismo",
+        "naturaleza y ley"
+      ],
+      "relatedTopics": [
+        "protagoras",
+        "gorgias",
+        "socrates",
+        "platon",
+        "presocraticos",
+        "argumentacion",
+        "falacia-logica",
+        "comunicacion"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "marx",
+      "name": "Karl Marx",
+      "tagline": "El materialismo histórico, la crítica del capitalismo y la filosofía que quiere transformar el mundo",
+      "category": "Modern Philosophy",
+      "color": "#DC2626",
+      "tags": [
+        "filosofía moderna",
+        "materialismo histórico",
+        "alienación",
+        "lucha de clases",
+        "filosofía política"
+      ],
+      "relatedTopics": [
+        "hegel",
+        "nietzsche",
+        "existentialism",
+        "democrito",
+        "locke"
       ],
       "lang": "es"
     },
@@ -737,7 +892,8 @@
       ],
       "relatedTopics": [
         "agustin-de-hipona",
-        "el-paso-al-monoteismo"
+        "el-paso-al-monoteismo",
+        "parmenides"
       ],
       "lang": "es"
     },
@@ -760,7 +916,32 @@
         "universales",
         "razon-y-fe",
         "sistematizacion-teologica",
-        "literatura-religiosa-medieval-en-centroeuropa"
+        "literatura-religiosa-medieval-en-centroeuropa",
+        "pitagoras"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "nietzsche",
+      "name": "Friedrich Nietzsche",
+      "tagline": "La muerte de Dios, la crítica de la moral y el superhombre",
+      "category": "Modern Philosophy",
+      "color": "#4B5563",
+      "tags": [
+        "filosofía contemporánea",
+        "nihilismo",
+        "muerte de Dios",
+        "superhombre",
+        "genealogía de la moral"
+      ],
+      "relatedTopics": [
+        "existentialism",
+        "hegel",
+        "marx",
+        "platon",
+        "socrates",
+        "heraclito",
+        "el-dios-de-la-edad-media"
       ],
       "lang": "es"
     },
@@ -781,6 +962,32 @@
       "lang": "es"
     },
     {
+      "id": "parmenides",
+      "name": "Parménides y la escuela de Elea",
+      "tagline": "El ser es y el no ser no es; el cambio y la pluralidad son apariencia",
+      "category": "Ancient Philosophy",
+      "color": "#64748B",
+      "tags": [
+        "presocráticos",
+        "ontología",
+        "ser",
+        "eleatas",
+        "paradojas de Zenón"
+      ],
+      "relatedTopics": [
+        "presocraticos",
+        "heraclito",
+        "pitagoras",
+        "empedocles-y-anaxagoras",
+        "democrito",
+        "platon",
+        "antropomorfizacion",
+        "monoteismo",
+        "argumento-deductivo"
+      ],
+      "lang": "es"
+    },
+    {
       "id": "pensamiento-y-ser",
       "name": "Pensamiento y Ser",
       "tagline": "La relación dialéctica entre la mente y la realidad divina",
@@ -791,27 +998,65 @@
         "tomismo"
       ],
       "relatedTopics": [
-        "santo-tomas-de-aquino",
+        "tomas-de-aquino",
         "esencia-de-dios"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "pitagoras",
+      "name": "Pitágoras y los pitagóricos",
+      "tagline": "Una comunidad filosófica y religiosa para la que el número es la clave del universo",
+      "category": "Ancient Philosophy",
+      "color": "#8B5CF6",
+      "tags": [
+        "presocráticos",
+        "número",
+        "armonía",
+        "transmigración del alma",
+        "matemáticas"
+      ],
+      "relatedTopics": [
+        "presocraticos",
+        "escuela-de-mileto",
+        "parmenides",
+        "platon",
+        "la-naturaleza-del-alma",
+        "neoplatonismo"
       ],
       "lang": "es"
     },
     {
       "id": "platon",
       "name": "Platón",
-      "tagline": "Teoría de las Formas y la búsqueda de la verdad eterna",
+      "tagline": "La teoría de las Ideas, el mito de la caverna y la búsqueda de la justicia",
       "category": "Ancient Philosophy",
       "color": "#6366F1",
       "tags": [
         "metafísica",
-        "teoría de las formas",
+        "teoría de las Ideas",
         "alma",
-        "idealismo"
+        "idealismo",
+        "filosofía política"
       ],
       "relatedTopics": [
         "aristoteles",
         "kant",
-        "el-concepto-de-la-filosofia"
+        "concepto-de-la-filosofia",
+        "socrates",
+        "presocraticos",
+        "heraclito",
+        "parmenides",
+        "pitagoras",
+        "los-sofistas",
+        "protagoras",
+        "gorgias",
+        "racionalismo-y-empirismo",
+        "nietzsche",
+        "neoplatonismo",
+        "agustin-de-hipona",
+        "universales",
+        "la-naturaleza-del-alma"
       ],
       "lang": "es"
     },
@@ -866,6 +1111,33 @@
       "lang": "es"
     },
     {
+      "id": "presocraticos",
+      "name": "Los presocráticos",
+      "tagline": "Los primeros filósofos griegos y su pregunta por el principio de todas las cosas",
+      "category": "Ancient Philosophy",
+      "color": "#14B8A6",
+      "tags": [
+        "filosofía antigua",
+        "presocráticos",
+        "arjé",
+        "naturaleza",
+        "cosmología"
+      ],
+      "relatedTopics": [
+        "escuela-de-mileto",
+        "pitagoras",
+        "heraclito",
+        "parmenides",
+        "empedocles-y-anaxagoras",
+        "democrito",
+        "socrates",
+        "los-sofistas",
+        "aristoteles",
+        "concepto-de-la-filosofia"
+      ],
+      "lang": "es"
+    },
+    {
       "id": "programacion-neurolinguistica-pnl",
       "name": "Programación Neurolingüística (PNL)",
       "tagline": "Enfoque de desarrollo personal cuestionado como pseudociencia por su falta de fundamento empírico",
@@ -886,6 +1158,56 @@
       "lang": "es"
     },
     {
+      "id": "protagoras",
+      "name": "Protágoras",
+      "tagline": "El sofista del «hombre es la medida de todas las cosas»",
+      "category": "Ancient Philosophy",
+      "color": "#EAB308",
+      "tags": [
+        "sofística",
+        "relativismo",
+        "agnosticismo",
+        "democracia",
+        "homo mensura"
+      ],
+      "relatedTopics": [
+        "los-sofistas",
+        "gorgias",
+        "socrates",
+        "platon",
+        "democrito",
+        "argumentacion"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "racionalismo-y-empirismo",
+      "name": "Racionalismo y empirismo",
+      "tagline": "El gran debate moderno sobre el origen y los límites del conocimiento",
+      "category": "Modern Philosophy",
+      "color": "#0891B2",
+      "tags": [
+        "filosofía moderna",
+        "teoría del conocimiento",
+        "racionalismo",
+        "empirismo",
+        "ideas innatas"
+      ],
+      "relatedTopics": [
+        "descartes",
+        "locke",
+        "hume",
+        "kant",
+        "platon",
+        "aristoteles",
+        "argumento-deductivo",
+        "argumento-inductivo",
+        "universales",
+        "hegel"
+      ],
+      "lang": "es"
+    },
+    {
       "id": "razon-y-fe",
       "name": "Razón y Fe",
       "tagline": "El gran debate de la armonía intelectual medieval",
@@ -896,9 +1218,10 @@
         "teología"
       ],
       "relatedTopics": [
-        "santo-tomas-de-aquino",
+        "tomas-de-aquino",
         "san-anselmo",
-        "neoplatonismo"
+        "neoplatonismo",
+        "existentialism"
       ],
       "lang": "es"
     },
@@ -915,29 +1238,7 @@
       "relatedTopics": [
         "razon-y-fe",
         "por-las-rutas-medievales-del-saber",
-        "santo-tomas-de-aquino"
-      ],
-      "lang": "es"
-    },
-    {
-      "id": "santo-tomas-de-aquino",
-      "name": "Santo Tomás de Aquino",
-      "tagline": "El buey mudo que armonizó fe y razón",
-      "category": "Medieval Philosophy",
-      "color": "#F59E0B",
-      "tags": [
-        "escolástica",
-        "teología",
-        "aristotelismo"
-      ],
-      "relatedTopics": [
-        "el-sistema-de-santo-tomas-de-aquino",
-        "existencia-de-dios",
-        "esencia-de-dios",
-        "alberto-magno",
-        "tomas-de-aquino",
-        "la-personalidad-de-santo-tomas-de-aquino",
-        "sistematizacion-teologica"
+        "tomas-de-aquino"
       ],
       "lang": "es"
     },
@@ -972,13 +1273,39 @@
       ],
       "relatedTopics": [
         "tomas-de-aquino",
-        "la-personalidad-de-santo-tomas-de-aquino",
         "por-las-rutas-medievales-del-saber",
         "razon-y-fe",
         "universales",
         "neoplatonismo",
         "literatura-religiosa-medieval-en-centroeuropa",
         "san-anselmo"
+      ],
+      "lang": "es"
+    },
+    {
+      "id": "socrates",
+      "name": "Sócrates",
+      "tagline": "El filósofo que no escribió nada y convirtió la pregunta en un modo de vida",
+      "category": "Ancient Philosophy",
+      "color": "#0EA5E9",
+      "tags": [
+        "filosofía antigua",
+        "ética",
+        "método socrático",
+        "mayéutica",
+        "intelectualismo moral"
+      ],
+      "relatedTopics": [
+        "platon",
+        "aristoteles",
+        "presocraticos",
+        "los-sofistas",
+        "protagoras",
+        "gorgias",
+        "stoicism",
+        "concepto-de-la-filosofia",
+        "nietzsche",
+        "existentialism"
       ],
       "lang": "es"
     },
@@ -996,7 +1323,10 @@
       ],
       "relatedTopics": [
         "ethics",
-        "existentialism"
+        "existentialism",
+        "heraclito",
+        "socrates",
+        "descartes"
       ],
       "lang": "en"
     },
@@ -1021,22 +1351,30 @@
     {
       "id": "tomas-de-aquino",
       "name": "Tomás de Aquino",
-      "tagline": "El teólogo dominico que buscó la síntesis entre la fe cristiana y la razón aristotélica",
+      "tagline": "La gran síntesis medieval entre la fe cristiana y la filosofía de Aristóteles",
       "category": "Medieval Philosophy",
       "color": "#F59E0B",
       "tags": [
         "escolástica",
-        "teología",
-        "aristotelismo"
+        "fe y razón",
+        "cinco vías",
+        "esencia y existencia",
+        "ley natural"
       ],
       "relatedTopics": [
-        "santo-tomas-de-aquino",
-        "la-personalidad-de-santo-tomas-de-aquino",
-        "sistematizacion-teologica",
-        "el-sistema-de-santo-tomas-de-aquino",
-        "razon-y-fe",
+        "alberto-magno",
         "aristoteles",
-        "san-anselmo"
+        "agustin-de-hipona",
+        "san-anselmo",
+        "razon-y-fe",
+        "existencia-de-dios",
+        "esencia-de-dios",
+        "universales",
+        "sistematizacion-teologica",
+        "pensamiento-y-ser",
+        "de-anima",
+        "logica",
+        "el-dios-de-la-edad-media"
       ],
       "lang": "es"
     },
@@ -1052,7 +1390,10 @@
       ],
       "relatedTopics": [
         "por-las-rutas-medievales-del-saber",
-        "santo-tomas-de-aquino"
+        "tomas-de-aquino",
+        "racionalismo-y-empirismo",
+        "platon",
+        "aristoteles"
       ],
       "lang": "es"
     }

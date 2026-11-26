@@ -11,6 +11,7 @@ tags:
 relatedTopics:
   - aristoteles
   - introduccion-a-la-filosofia
+  - escuela-de-mileto
 ---
 
 # De Anima

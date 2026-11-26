@@ -9,7 +9,7 @@ tags:
   - teología
 relatedTopics:
   - existencia-de-dios
-  - santo-tomas-de-aquino
+  - tomas-de-aquino
 ---
 
 # Esencia de Dios
@@ -18,17 +18,17 @@ relatedTopics:
 
 ### Definición precisa
 
-En la filosofía de [[Santo Tomás de Aquino]], la "esencia" o "naturaleza" de Dios se refiere a la identidad fundamental y sustancial de Dios, que es lo que hace que Dios sea Dios. La esencia de Dios es lo que define su ser y su existencia, y es lo que distingue a Dios de cualquier otra entidad.
+En la filosofía de [[Tomás de Aquino]], la "esencia" o "naturaleza" de Dios se refiere a la identidad fundamental y sustancial de Dios, que es lo que hace que Dios sea Dios. La esencia de Dios es lo que define su ser y su existencia, y es lo que distingue a Dios de cualquier otra entidad.
 
 Según Santo Tomás, la esencia de Dios se puede definir como "la sustancia divina en cuanto tal" (ST I, Q. 3, A. 4). Esto implica que la esencia de Dios es una entidad única y singular que no tiene partes ni componentes separados.
 
 ### Origen del concepto
 
-El concepto de la esencia de Dios se desarrolla en el contexto de la teología escolástica medieval, particularmente a través de las obras de [[Aristóteles]] y [[Alberto Magno]]. Sin embargo, fue [[Santo Tomás de Aquino]] quien lo sistematizó y lo desarrolló de manera más detallada en su obra "Summa Theologica".
+El concepto de la esencia de Dios se desarrolla en el contexto de la teología escolástica medieval, particularmente a través de las obras de [[Aristóteles]] y [[Alberto Magno]]. Sin embargo, fue [[Tomás de Aquino]] quien lo sistematizó y lo desarrolló de manera más detallada en su obra "Summa Theologica".
 
 ### Desarrollo histórico
 
-La idea de la esencia de Dios se ha desarrollado a lo largo de la historia de la filosofía y la teología. En la Edad Media, los escolásticos medievales como [[Santo Tomás de Aquino]] y [[Alberto Magno]] discutieron sobre la naturaleza y la existencia de Dios.
+La idea de la esencia de Dios se ha desarrollado a lo largo de la historia de la filosofía y la teología. En la Edad Media, los escolásticos medievales como [[Tomás de Aquino]] y [[Alberto Magno]] discutieron sobre la naturaleza y la existencia de Dios.
 
 En el Renacimiento, pensadores como [[Pico della Mirandola]] y [[Ernst Cassirer]] retomaron la idea de la esencia de Dios y la desarrollaron en diferentes direcciones. En la época moderna, filósofos como [[Immanuel Kant]] y [[Friedrich Nietzsche]] cuestionaron la idea de la esencia de Dios y su relación con la existencia humana.
 
@@ -68,7 +68,7 @@ La esencia de Dios está relacionada con otros conceptos filosóficos y teológi
 
 ### Véase también
 
-- [[Santo Tomás de Aquino]]
+- [[Tomás de Aquino]]
 - [[Aristóteles]]
 - [[Alberto Magno]]
 - [[Existencia de Dios]]
@@ -78,4 +78,4 @@ La esencia de Dios está relacionada con otros conceptos filosóficos y teológi
 
 ---
 
-_Fuente: [[Santo Tomás de Aquino]]_ #concepto
+_Fuente: [[Tomás de Aquino]]_ #concepto

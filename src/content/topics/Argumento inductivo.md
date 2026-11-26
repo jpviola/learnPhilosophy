@@ -10,6 +10,8 @@ tags:
 relatedTopics:
   - logica
   - argumento-deductivo
+  - hume
+  - racionalismo-y-empirismo
 ---
 
 # Argumento inductivo

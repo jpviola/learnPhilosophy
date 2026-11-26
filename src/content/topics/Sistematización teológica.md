@@ -10,7 +10,6 @@ tags:
   - razón-y-fe
 relatedTopics:
   - tomas-de-aquino
-  - la-personalidad-de-santo-tomas-de-aquino
   - por-las-rutas-medievales-del-saber
   - razon-y-fe
   - universales

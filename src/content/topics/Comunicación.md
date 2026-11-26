@@ -11,6 +11,8 @@ relatedTopics:
   - austin
   - searle
   - pragma-dialectica
+  - los-sofistas
+  - gorgias
 ---
 
 # Comunicación

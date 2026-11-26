@@ -11,6 +11,7 @@ relatedTopics:
   - agustin-de-hipona
   - monoteismo
   - antropomorfizacion
+  - nietzsche
 ---
 
 # **El Dios de la Edad Media**

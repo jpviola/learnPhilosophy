@@ -1,66 +1,106 @@
 ---
 id: logica
 name: Lógica
-tagline: El estudio de las leyes del pensamiento
+tagline: El estudio del razonamiento correcto, como ciencia y como arte
 category: Logic
 color: "#8B5CF6"
 tags:
   - razonamiento
   - inferencia
+  - silogismo
+  - validez
+  - lógica formal
 relatedTopics:
-  - la-logica
-  - falacia-logica
+  - argumentacion
   - argumento-deductivo
   - argumento-inductivo
-  - arte-de-la-logica
-  - la-logica-como-arte
+  - falacia-logica
+  - aristoteles
+  - parmenides
+  - los-sofistas
+  - hegel
+  - definicion-nominal
+  - definicion-real
+  - tomas-de-aquino
 ---
 
-# Lógica
+## ¿Qué es la lógica?
 
-# **Lógica**
+La **lógica** es la disciplina que estudia el **razonamiento correcto**: las condiciones bajo las cuales una conclusión se sigue de verdad de unas premisas. El nombre procede del griego *logos* («palabra», «razón»).
 
-La lógica es el estudio de las reglas y principios que rigen la argumentación, el razonamiento y la inferencia. Es un campo fundamental en la filosofía, la matemática y la ciencia, ya que proporciona herramientas para evaluar la validez de los argumentos y evitar errores lógicos.
+La lógica no se pregunta si las premisas de un argumento son verdaderas (eso corresponde a cada ciencia o a la experiencia), sino si la conclusión **se sigue** de ellas. Por eso distingue dos cosas que en la vida corriente se confunden:
 
-## **Visión panorámica**
+- **Verdad**: es una propiedad de las proposiciones. «Madrid es la capital de España» es verdadera; «los gatos vuelan», falsa.
+- **Validez**: es una propiedad de los razonamientos. Un razonamiento es válido si es imposible que sus premisas sean verdaderas y su conclusión falsa.
 
-La lógica se enfoca en el estudio de las formas lógicas de razonamiento, como la deducción, la inducción y la abducción. También se ocupa del análisis de los argumentos y la identificación de falacias lógicas, que son errores comunes en la argumentación que pueden llevar a conclusiones incorrectas.
+Un argumento puede ser válido con premisas falsas («Todos los gatos vuelan; Garfield es un gato; luego Garfield vuela») y puede tener premisas y conclusión verdaderas sin ser válido. Lo ideal es un argumento **válido con premisas verdaderas**: entonces la conclusión es necesariamente verdadera.
 
-## **Principales posiciones**
+## Lógica formal
 
-A lo largo de la historia, han existido varias posiciones filosóficas sobre la lógica. Algunas de las más influyentes incluyen:
+La validez depende de la **forma** del razonamiento, no de su contenido. Los dos razonamientos siguientes tienen la misma forma y son igualmente válidos:
 
-- **Lógica aristotélica**: Aristóteles (384-322 a.C.) introdujo el concepto de silogismo y desarrolló una teoría de la lógica que se centraba en la deducción. Su obra "Organon" es considerada un clásico en la historia de la lógica.
-- **Lógica platónica**: Platón (427-347 a.C.) también hizo contribuciones significativas a la lógica, enfocándose en la relación entre el mundo sensible y el mundo de las ideas. Su teoría del conocimiento se basa en la idea de que el conocimiento es una forma de recuerdo.
-- **Lógica moderna**: En el siglo XX, la lógica moderna se desarrolló a partir de las obras de Gottlob Frege (1848-1925) y Bertrand Russell (1872-1970). Esta corriente se enfoca en la formalización de la lógica y su aplicación en la matemática y la ciencia.
+- Todos los hombres son mortales; Sócrates es hombre; luego Sócrates es mortal.
+- Todos los A son B; x es A; luego x es B.
 
-## **Debate filosófico**
+Por eso la lógica trabaja con **símbolos** que representan cualquier contenido, como el álgebra trabaja con letras que representan cualquier número. A esta lógica que estudia las formas válidas de razonamiento se la llama **lógica formal**.
 
-La lógica ha sido objeto de debate filosófico a lo largo de la historia. Algunas de las cuestiones clave incluyen:
+### Tipos de razonamiento
 
-- **El papel de la intuición en la lógica**: ¿Cuál es el papel de la intuición en la lógica? ¿Es posible fundamentar la lógica en la intuición o se trata de una construcción abstracta?
-- **La relación entre la lógica y la realidad**: ¿Cómo se relaciona la lógica con la realidad? ¿Es la lógica un reflejo de la estructura del universo o es una herramienta humana para comprenderlo?
+- **Deducción**: la conclusión se sigue necesariamente de las premisas. Si las premisas son verdaderas, la conclusión también lo es. Véase *Argumento deductivo*.
+- **Inducción**: se generaliza a partir de casos particulares. La conclusión es probable, no segura (que todos los cisnes observados sean blancos no garantiza que lo sean todos). Hume mostró que no hay una justificación lógica de la inducción. Véase *Argumento inductivo*.
+- **Abducción**: se infiere la mejor explicación de unos hechos, como hace un médico al diagnosticar o un detective al identificar al culpable.
 
-## **Conexiones con otros temas**
+### Los principios lógicos
 
-La lógica está conectada a varios temas filosóficos y científicos, incluyendo:
+La lógica clásica descansa en tres principios que se consideran evidentes:
 
-- **Argumentación**: La lógica se enfoca en la evaluación de los argumentos y la identificación de falacias lógicas.
-- **Programación Neurolingüística (PNL)**: La PNL utiliza técnicas lógicas para cambiar el comportamiento y la percepción de las personas.
-- **Argumento deductivo**: El argumento deductivo es un tipo de argumento que se basa en la deducción lógica.
+- **Identidad**: toda cosa es idéntica a sí misma (A es A).
+- **No contradicción**: una proposición y su negación no pueden ser verdaderas a la vez y en el mismo sentido. Aristóteles lo consideró el principio más firme de todos.
+- **Tercero excluido**: una proposición es verdadera o es falsa; no hay término medio.
 
-## **Obras relacionadas**
+## Breve historia
 
-Algunas obras clave sobre la lógica incluyen:
+### Aristóteles y el silogismo
 
-- [[Falacias lógicas- Las 59 falacias lógicas más poderosas]]: Esta obra proporciona una lista de falacias lógicas comunes y cómo evitarlas.
-- **Organon** de Aristóteles: Este trabajo es considerado un clásico en la historia de la lógica y se enfoca en la deducción y el silogismo.
-- **Investigación sobre la verdad** de Bertrand Russell: Esta obra explora las relaciones entre la lógica, la matemática y la filosofía.
+La lógica como disciplina sistemática nace con **Aristóteles** (siglo IV a. C.). Sus escritos lógicos, reunidos después bajo el nombre de ***Órganon*** («instrumento»), estudian los términos (*Categorías*), las proposiciones (*Sobre la interpretación*), el razonamiento deductivo (*Analíticos primeros*), la demostración científica (*Analíticos segundos*), la argumentación dialéctica (*Tópicos*) y los razonamientos engañosos de los sofistas (*Refutaciones sofísticas*).
 
----
+Su gran aportación es la teoría del **silogismo**: un razonamiento con dos premisas y una conclusión que relaciona dos términos a través de un tercero, el término medio. Ya antes, **Parménides** y **Zenón** de Elea habían practicado formas rigurosas de argumentación, y la discusión con los **sofistas** había hecho necesario distinguir los buenos argumentos de los que solo parecen buenos.
 
-_Fuente: [[Falacias lógicas- Las 59 falacias lógicas más poderosas]]_ #tema
+### Los estoicos
 
----
+Los estoicos, sobre todo **Crisipo** (siglo III a. C.), desarrollaron una lógica distinta, centrada en las proposiciones completas y en conectores como «si... entonces», «y» u «o». Es el antecedente de la lógica proposicional moderna.
 
-> _También referenciado en: [[La lógica]]_
+### La Edad Media
+
+**Boecio** (siglo VI) tradujo al latín parte de la lógica aristotélica y la transmitió a la Edad Media. La lógica fue una de las tres artes del ***trivium*** (gramática, retórica y dialéctica o lógica), base de la enseñanza. Los escolásticos la desarrollaron con enorme sutileza: el manual de **Pedro Hispano** (*Summulae logicales*, siglo XIII) se estudió durante siglos, y **Guillermo de Ockham** analizó con precisión la relación entre los términos y lo que significan. Véase *Problema de los universales*.
+
+### La época moderna
+
+En 1662 se publicó la *Lógica de Port-Royal*, titulada precisamente *La lógica o el arte de pensar*. **Kant** llegó a decir que la lógica no había tenido que dar ni un paso atrás desde Aristóteles, pero tampoco había podido dar ninguno adelante. Se equivocaba: en el siglo XIX, **George Boole** trató la lógica como un álgebra y **Gottlob Frege** creó en 1879 la primera lógica formal moderna, capaz de expresar el razonamiento matemático. **Bertrand Russell** y Alfred North Whitehead intentaron fundar en ella todas las matemáticas (*Principia Mathematica*, 1910-1913), y en 1931 **Kurt Gödel** demostró que ningún sistema formal de ese tipo puede probar todas las verdades matemáticas.
+
+Hoy la lógica es una disciplina compartida por la filosofía, las matemáticas y la informática (los circuitos de los ordenadores y los lenguajes de programación se basan en ella), y existen también **lógicas no clásicas** (modales, temporales, difusas, paraconsistentes) que modifican algunos de los principios tradicionales.
+
+## ¿Arte o ciencia?
+
+La tradición aristotélica y escolástica discutió si la lógica es un **arte** o una **ciencia**, y respondió que es ambas cosas.
+
+- **Como arte**: en el sentido clásico, un arte (*ars*, en griego *téchne*) no es una actividad creativa, sino una **técnica** que dirige una actividad para que salga bien, como el arte de navegar o de construir. La lógica es el arte que dirige los actos de la razón para que procedan con **orden, facilidad y sin error**. Tomás de Aquino la definió como «el arte que dirige el acto mismo de la razón». Esos actos son tres: la **simple aprehensión** (formar conceptos), el **juicio** (afirmar o negar algo de algo) y el **raciocinio** (pasar de unos juicios a otros).
+- **Como ciencia**: la lógica es también un conocimiento cierto y ordenado de su propio objeto. No estudia las cosas del mundo, sino las relaciones que establece la razón cuando las piensa: que un concepto sea género o especie, que una proposición sea universal o particular, que un razonamiento sea válido. Los escolásticos llamaban a esas relaciones **entes de razón** o «segundas intenciones».
+
+Esta doble condición explica que la lógica sea a la vez una herramienta práctica (para razonar y argumentar mejor, y para detectar **falacias**) y una disciplina teórica con resultados propios.
+
+### Una aclaración: la *Ciencia de la lógica* de Hegel
+
+**Hegel** tituló una de sus obras principales ***Ciencia de la lógica*** (1812-1816), pero no es un tratado de lógica formal. Para Hegel, la lógica es el estudio de las determinaciones puras del pensamiento, que son a la vez las de la realidad. Por eso su «lógica» es en realidad su **metafísica**: empieza con los conceptos de ser, nada y devenir, y avanza dialécticamente hasta la idea absoluta. Véase *Hegel*.
+
+## Para qué sirve
+
+- Para **evaluar argumentos**: distinguir los que demuestran algo de los que solo lo parecen.
+- Para **detectar falacias**: razonamientos incorrectos que resultan persuasivos. Véase *Falacias*.
+- Para **argumentar** con claridad en el debate, el derecho, la política o la ciencia. Véase *Argumentación*.
+- Para **definir** bien los conceptos. Véanse *Definición nominal* y *Definición real*.
+
+## Fuentes de este tema
+
+- Este tema reúne los seis que había sobre la lógica: la versión anterior de *Lógica* y los temas *La lógica*, *Ciencia de la lógica*, *La lógica como ciencia*, *Arte de la lógica* y *La lógica como arte*, compilados a partir de un manual de lógica aristotélica de José Miguel Gambra y Manuel Oriol. De ellos se conserva la distinción entre la lógica como arte y como ciencia; se han corregido varios errores que contenían.
+- La historia de la lógica y la definición de Tomás de Aquino (comentario a los *Analíticos segundos*, proemio) proceden del conocimiento general de la disciplina; la traducción de la definición es propia.

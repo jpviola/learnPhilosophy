@@ -10,6 +10,7 @@ tags:
 relatedTopics:
   - el-dios-de-la-edad-media
   - iconografia
+  - parmenides
 ---
 
 # Antropomorfización

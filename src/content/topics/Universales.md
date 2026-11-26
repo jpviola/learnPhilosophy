@@ -9,7 +9,10 @@ tags:
   - escolástica
 relatedTopics:
   - por-las-rutas-medievales-del-saber
-  - santo-tomas-de-aquino
+  - tomas-de-aquino
+  - racionalismo-y-empirismo
+  - platon
+  - aristoteles
 ---
 
 # Universales

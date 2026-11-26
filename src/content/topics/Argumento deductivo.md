@@ -11,6 +11,9 @@ relatedTopics:
   - logica
   - argumento-inductivo
   - aristoteles
+  - parmenides
+  - descartes
+  - racionalismo-y-empirismo
 ---
 
 El argumento deductivo es un tipo de razonamiento lógico en el que se llega a una conclusión necesaria y segura a partir de premisas verdaderas. Es un concepto fundamental en la lógica y la filosofía, y se utiliza para evaluar la validez de los argumentos y evitar las falacias.

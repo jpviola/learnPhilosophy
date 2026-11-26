@@ -17,6 +17,7 @@ relatedTopics:
   - razon-y-fe
   - sistematizacion-teologica
   - literatura-religiosa-medieval-en-centroeuropa
+  - pitagoras
 lang: es
 ---
 

@@ -11,6 +11,9 @@ relatedTopics:
   - de-anima
   - sustancia-del-alma
   - la-relacion-entre-el-alma-y-el-cuerpo
+  - pitagoras
+  - locke
+  - platon
 ---
 
 # La naturaleza del alma

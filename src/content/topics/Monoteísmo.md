@@ -10,6 +10,7 @@ tags:
 relatedTopics:
   - agustin-de-hipona
   - el-paso-al-monoteismo
+  - parmenides
 ---
 
 # Monoteísmo

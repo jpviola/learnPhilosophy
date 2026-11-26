@@ -10,7 +10,7 @@ tags:
 relatedTopics:
   - razon-y-fe
   - por-las-rutas-medievales-del-saber
-  - santo-tomas-de-aquino
+  - tomas-de-aquino
 ---
 
 # San Anselmo

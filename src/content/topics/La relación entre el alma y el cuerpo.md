@@ -16,6 +16,7 @@ relatedTopics:
   - nutricion-y-crecimiento
   - platon
   - democrito
+  - descartes
 lang: es
 ---
 

@@ -8,8 +8,11 @@ tags:
   - metafísica
   - teodicea
 relatedTopics:
-  - santo-tomas-de-aquino
+  - tomas-de-aquino
   - esencia-de-dios
+  - descartes
+  - hume
+  - kant
 ---
 
 # Existencia de Dios
@@ -28,7 +31,7 @@ El concepto de la existencia de Dios tiene sus raíces en la filosofía antigua 
 
 El desarrollo del concepto de la existencia de Dios se puede rastrear a través de los siglos:
 
-- **Medievalismo**: El teólogo y filósofo [[Santo Tomás de Aquino]] (1225-1274) fue uno de los principales exponentes de esta cuestión. En su obra "Summa Theologica", presentó una argumentación detallada a favor de la existencia de Dios, basada en cinco vías: la causalidad, el movimiento, el ser, la contingencia y la perfección.
+- **Medievalismo**: El teólogo y filósofo [[Tomás de Aquino]] (1225-1274) fue uno de los principales exponentes de esta cuestión. En su obra "Summa Theologica", presentó una argumentación detallada a favor de la existencia de Dios, basada en cinco vías: la causalidad, el movimiento, el ser, la contingencia y la perfección.
 - **Renacimiento**: Durante el Renacimiento, pensadores como [[Alberto Magno]] (1206-1280) continuaron desarrollando las ideas de Santo Tomás sobre la existencia de Dios.
 
 ### Distintas interpretaciones
@@ -50,7 +53,7 @@ La existencia de Dios ha sido objeto de críticas y objeciones a lo largo de la 
 
 La existencia de Dios ha sido abordada en diversas obras literarias y filosóficas:
 
-- **"Summa Theologica"**: La obra maestra de [[Santo Tomás de Aquino]] sobre la existencia de Dios.
+- **"Summa Theologica"**: La obra maestra de [[Tomás de Aquino]] sobre la existencia de Dios.
 - **"El Círculo"**: Una novela de [[Kurt Vonnegut]] (1922-2007) que explora las implicaciones filosóficas de la existencia de Dios.
 
 ### Relación con otros conceptos
@@ -62,10 +65,10 @@ La existencia de Dios está estrechamente relacionada con otros conceptos filos�
 
 ### Referencias
 
-- [[Santo Tomás de Aquino]]. "Summa Theologica".
+- [[Tomás de Aquino]]. "Summa Theologica".
 - [[Aristóteles]]. "Metafísica".
 - [[Alberto Magno]]. "Comentario a la Metafísica".
 
 ---
 
-_Fuente: [[Santo Tomás de Aquino]]_ #concepto
+_Fuente: [[Tomás de Aquino]]_ #concepto

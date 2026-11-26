@@ -11,6 +11,9 @@ relatedTopics:
   - logica
   - pragma-dialectica
   - austin
+  - los-sofistas
+  - protagoras
+  - gorgias
 ---
 
 # **Argumentación**

@@ -26,6 +26,316 @@
       "slug": "stoicism",
       "question": "What is within our control according to the Stoics?",
       "expect": ["control"]
+    },
+    {
+      "slug": "socrates",
+      "question": "¿Qué es la mayéutica de Sócrates?",
+      "expect": ["mayéutica", "partera"]
+    },
+    {
+      "slug": "socrates",
+      "question": "¿Por qué fue condenado a muerte Sócrates?",
+      "expect": ["corromp", "dioses"]
+    },
+    {
+      "slug": "socrates",
+      "question": "¿Qué significa que la virtud es conocimiento?",
+      "expect": ["intelectualismo", "ignorancia"]
+    },
+    {
+      "slug": "presocraticos",
+      "question": "¿Qué es el arjé que buscaban los presocráticos?",
+      "expect": ["principio", "arjé"]
+    },
+    {
+      "slug": "escuela-de-mileto",
+      "question": "¿Qué es el ápeiron de Anaximandro?",
+      "expect": ["ápeiron", "ilimitado"]
+    },
+    {
+      "slug": "escuela-de-mileto",
+      "question": "¿Por qué pensaba Tales que el agua es el principio de todo?",
+      "expect": ["agua", "humedad"]
+    },
+    {
+      "slug": "pitagoras",
+      "question": "¿Por qué decían los pitagóricos que todo es número?",
+      "expect": ["número", "música"]
+    },
+    {
+      "slug": "heraclito",
+      "question": "¿Qué quiso decir Heráclito con la imagen del río?",
+      "expect": ["río", "aguas"]
+    },
+    {
+      "slug": "heraclito",
+      "question": "¿Qué es el logos para Heráclito?",
+      "expect": ["logos", "común"]
+    },
+    {
+      "slug": "parmenides",
+      "question": "¿Por qué Parménides niega el cambio y el movimiento?",
+      "expect": ["no ser", "inmóvil"]
+    },
+    {
+      "slug": "parmenides",
+      "question": "¿En qué consiste la paradoja de Aquiles y la tortuga?",
+      "expect": ["aquiles", "tortuga"]
+    },
+    {
+      "slug": "empedocles-y-anaxagoras",
+      "question": "¿Qué papel tienen el Amor y el Odio en Empédocles?",
+      "expect": ["amor", "odio"]
+    },
+    {
+      "slug": "empedocles-y-anaxagoras",
+      "question": "¿Qué es el nous de Anaxágoras?",
+      "expect": ["nous", "inteligencia"]
+    },
+    {
+      "slug": "democrito",
+      "question": "¿Qué son los átomos para Demócrito?",
+      "expect": ["átomos", "vacío"]
+    },
+    {
+      "slug": "los-sofistas",
+      "question": "¿Qué diferencia a los sofistas de Sócrates?",
+      "expect": ["cobra", "verdad"]
+    },
+    {
+      "slug": "los-sofistas",
+      "question": "¿Qué es la oposición entre naturaleza y ley para los sofistas?",
+      "expect": ["naturaleza", "convención"]
+    },
+    {
+      "slug": "protagoras",
+      "question": "¿Qué significa que el hombre es la medida de todas las cosas?",
+      "expect": ["medida", "relativismo"]
+    },
+    {
+      "slug": "gorgias",
+      "question": "¿Cuáles son las tres tesis de Gorgias sobre el no ser?",
+      "expect": ["nada existe", "conocido"]
+    },
+    {
+      "slug": "gorgias",
+      "question": "¿Qué dice Gorgias sobre el poder de la palabra?",
+      "expect": ["soberano", "fármacos"]
+    },
+    {
+      "slug": "descartes",
+      "question": "¿Qué es la duda metódica de Descartes?",
+      "expect": ["duda", "genio maligno"]
+    },
+    {
+      "slug": "descartes",
+      "question": "¿Qué significa pienso, luego existo?",
+      "expect": ["pienso", "existo"]
+    },
+    {
+      "slug": "descartes",
+      "question": "¿Cuáles son las reglas del método de Descartes?",
+      "expect": ["evidencia", "análisis"]
+    },
+    {
+      "slug": "descartes",
+      "question": "¿Qué es el dualismo cartesiano?",
+      "expect": ["res cogitans", "res extensa"]
+    },
+    {
+      "slug": "locke",
+      "question": "¿Por qué rechaza Locke las ideas innatas?",
+      "expect": ["innatas", "consentimiento universal"]
+    },
+    {
+      "slug": "locke",
+      "question": "¿Qué son las cualidades primarias y secundarias según Locke?",
+      "expect": ["primarias", "secundarias"]
+    },
+    {
+      "slug": "locke",
+      "question": "¿En qué consiste la identidad personal según Locke?",
+      "expect": ["conciencia", "memoria"]
+    },
+    {
+      "slug": "locke",
+      "question": "¿Para qué sirve el gobierno según Locke?",
+      "expect": ["propiedad", "fiduciario"]
+    },
+    {
+      "slug": "hume",
+      "question": "¿Qué diferencia hay entre impresiones e ideas para Hume?",
+      "expect": ["impresiones", "vivacidad"]
+    },
+    {
+      "slug": "hume",
+      "question": "¿Por qué critica Hume la idea de causalidad?",
+      "expect": ["conexión necesaria", "hábito"]
+    },
+    {
+      "slug": "hume",
+      "question": "¿Qué es el problema de la inducción?",
+      "expect": ["inducción", "futuro"]
+    },
+    {
+      "slug": "racionalismo-y-empirismo",
+      "question": "¿En qué se diferencian el racionalismo y el empirismo?",
+      "expect": ["razón", "experiencia"]
+    },
+    {
+      "slug": "racionalismo-y-empirismo",
+      "question": "¿Cómo intentó Kant superar el debate entre racionalistas y empiristas?",
+      "expect": ["kant", "formas"]
+    },
+    {
+      "slug": "hegel",
+      "question": "¿Qué es la dialéctica de Hegel?",
+      "expect": ["dialéctica", "contradicción"]
+    },
+    {
+      "slug": "hegel",
+      "question": "¿Qué significa que lo verdadero es el todo?",
+      "expect": ["todo", "proceso"]
+    },
+    {
+      "slug": "hegel",
+      "question": "¿En qué consiste la dialéctica del señor y el siervo?",
+      "expect": ["señor", "siervo"]
+    },
+    {
+      "slug": "marx",
+      "question": "¿Qué es la alienación según Marx?",
+      "expect": ["alienación", "trabajo"]
+    },
+    {
+      "slug": "marx",
+      "question": "¿Qué es el materialismo histórico?",
+      "expect": ["base", "superestructura"]
+    },
+    {
+      "slug": "marx",
+      "question": "¿Qué dice el Manifiesto comunista sobre la lucha de clases?",
+      "expect": ["lucha de clases", "burguesía"]
+    },
+    {
+      "slug": "nietzsche",
+      "question": "¿Qué significa que Dios ha muerto?",
+      "expect": ["dios ha muerto", "nihilismo"]
+    },
+    {
+      "slug": "nietzsche",
+      "question": "¿Qué es el superhombre de Nietzsche?",
+      "expect": ["superhombre", "valores"]
+    },
+    {
+      "slug": "nietzsche",
+      "question": "¿Qué diferencia hay entre la moral de señores y la moral de esclavos?",
+      "expect": ["señores", "esclavos"]
+    },
+    {
+      "slug": "nietzsche",
+      "question": "¿Cuáles son las tres transformaciones del espíritu en Zaratustra?",
+      "expect": ["camello", "niño"]
+    },
+    {
+      "slug": "existentialism",
+      "question": "¿Qué significa que la existencia precede a la esencia?",
+      "expect": ["existencia precede", "naturaleza humana"]
+    },
+    {
+      "slug": "existentialism",
+      "question": "¿Qué es el absurdo para Camus?",
+      "expect": ["absurdo", "sísifo"]
+    },
+    {
+      "slug": "existentialism",
+      "question": "¿Qué es el sentimiento trágico de la vida en Unamuno?",
+      "expect": ["carne y hueso", "inmortalidad"]
+    },
+    {
+      "slug": "platon",
+      "question": "Explícame el mito de la caverna.",
+      "expect": ["sombras", "sol"]
+    },
+    {
+      "slug": "platon",
+      "question": "¿Cuáles son las partes del alma según Platón?",
+      "expect": ["racional", "concupiscible"]
+    },
+    {
+      "slug": "platon",
+      "question": "¿Qué es la justicia en La República de Platón?",
+      "expect": ["justicia", "clase"]
+    },
+    {
+      "slug": "aristoteles",
+      "question": "¿Qué es el término medio en la ética de Aristóteles?",
+      "expect": ["término medio", "prudencia"]
+    },
+    {
+      "slug": "aristoteles",
+      "question": "¿Cuáles son las cuatro causas de Aristóteles?",
+      "expect": ["material", "final"]
+    },
+    {
+      "slug": "aristoteles",
+      "question": "¿Qué es la felicidad para Aristóteles?",
+      "expect": ["felicidad", "razón"]
+    },
+    {
+      "slug": "kant",
+      "question": "¿Qué es el giro copernicano de Kant?",
+      "expect": ["copérnico", "objetos"]
+    },
+    {
+      "slug": "kant",
+      "question": "¿Qué son los juicios sintéticos a priori?",
+      "expect": ["sintéticos", "a priori"]
+    },
+    {
+      "slug": "kant",
+      "question": "¿Qué diferencia hay entre fenómeno y cosa en sí?",
+      "expect": ["fenómenos", "cosa en sí"]
+    },
+    {
+      "slug": "logica",
+      "question": "¿Qué diferencia hay entre verdad y validez?",
+      "expect": ["validez", "premisas"]
+    },
+    {
+      "slug": "logica",
+      "question": "¿Es la lógica un arte o una ciencia?",
+      "expect": ["arte", "ciencia"]
+    },
+    {
+      "slug": "tomas-de-aquino",
+      "question": "¿Cuáles son las cinco vías de Tomás de Aquino?",
+      "expect": ["primer motor", "ser necesario"]
+    },
+    {
+      "slug": "tomas-de-aquino",
+      "question": "¿Qué es la distinción entre esencia y existencia?",
+      "expect": ["esencia", "existencia"]
+    },
+    {
+      "slug": "concepto-de-la-filosofia",
+      "question": "¿Qué significa la palabra filosofía?",
+      "expect": ["amor", "sabiduría"]
+    },
+    {
+      "slug": "concepto-de-la-filosofia",
+      "question": "¿Cuál es el origen de la filosofía según Aristóteles?",
+      "expect": ["admiración", "saber"]
+    },
+    {
+      "slug": "falacia-logica",
+      "question": "¿Qué es una falacia ad hominem?",
+      "expect": ["ad hominem", "persona"]
+    },
+    {
+      "slug": "falacia-logica",
+      "question": "¿Qué diferencia hay entre una falacia formal y una informal?",
+      "expect": ["formales", "informales"]
     }
   ]
 }

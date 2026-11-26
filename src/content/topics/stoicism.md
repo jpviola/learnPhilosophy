@@ -13,6 +13,9 @@ tags:
 relatedTopics:
   - ethics
   - existentialism
+  - heraclito
+  - socrates
+  - descartes
 ---
 
 ## What is Stoicism?

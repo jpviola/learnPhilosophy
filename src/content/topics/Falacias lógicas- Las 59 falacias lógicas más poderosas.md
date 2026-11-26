@@ -12,8 +12,6 @@ relatedTopics:
   - falacia-logica
   - argumentacion
   - logica
-  - arte-de-la-logica
-  - la-logica-como-arte
   - programacion-neurolinguistica-pnl
   - logic
 lang: es

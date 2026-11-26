@@ -10,7 +10,7 @@ tags:
   - historia de la filosofía
   - epistemología
 relatedTopics:
-  - el-concepto-de-la-filosofia
+  - concepto-de-la-filosofia
   - fundamentos-de-filosofia
   - platon
   - aristoteles
